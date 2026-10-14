@@ -34,7 +34,8 @@ import {
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import { useAuth } from './context/AuthContext';
-import { askCoach, createGoal, createLog, fetchAchievements, fetchFutureSimulation, fetchGoals, fetchRecommendations, fetchSummary, fetchTrends } from './services/api';
+import { askCoach, createGoal, createLog, fetchAchievements, fetchDailyInsight, fetchFutureSimulation, fetchGoals, fetchLifeScoreHistory, fetchLogs, fetchRecommendations, fetchSummary, fetchTrends } from './services/api';
+import { dailyLogsToCsv, downloadCsv, getExportableLogs } from './utils/csv';
 
 const scorePalette = ['#22c55e', '#38bdf8', '#f59e0b', '#f97316', '#a78bfa'];
 
@@ -195,12 +196,24 @@ function DashboardPage() {
   const { user } = useAuth();
   const [summary, setSummary] = React.useState(null);
   const [recommendation, setRecommendation] = React.useState('');
+  const [lifeScoreHistory, setLifeScoreHistory] = React.useState([]);
+  const [lifeScoreLoading, setLifeScoreLoading] = React.useState(true);
+  const [lifeScoreError, setLifeScoreError] = React.useState('');
+  const [dailyInsight, setDailyInsight] = React.useState('');
+  const [dailyInsightError, setDailyInsightError] = React.useState('');
 
   React.useEffect(() => {
     fetchSummary().then(({ data }) => setSummary(data.summary)).catch(() => setSummary(null));
     fetchRecommendations()
       .then(({ data }) => setRecommendation(data.recommendations?.[0]?.message || 'Log a few days to receive a personal recommendation.'))
       .catch(() => setRecommendation('Log a few days to receive a personal recommendation.'));
+    fetchLifeScoreHistory()
+      .then(({ data }) => setLifeScoreHistory(data.history || []))
+      .catch(() => setLifeScoreError('Unable to load your Life Score trend right now.'))
+      .finally(() => setLifeScoreLoading(false));
+    fetchDailyInsight()
+      .then(({ data }) => setDailyInsight(data.insight || ''))
+      .catch(() => setDailyInsightError('Unable to load your daily insight right now.'));
   }, []);
 
   const fallbackSummary = {
@@ -243,6 +256,51 @@ function DashboardPage() {
         <ScoreCard label="Study" value={`${summary?.studyScore ?? fallbackSummary.study}/100`} change="Personal" tone="cyan" />
         <ScoreCard label="Coding" value={`${summary?.codingScore ?? fallbackSummary.coding}/100`} change="Personal" tone="violet" />
         <ScoreCard label="Health" value={`${summary?.healthScore ?? fallbackSummary.health}/100`} change="Personal" tone="emerald" />
+        <div className="card-surface p-4">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-slate-400">
+            <Flame className="h-4 w-4 text-orange-500" />
+            Logging streak
+          </div>
+          <div className="mt-4 flex items-end justify-between gap-3">
+            <div>
+              <div className="text-3xl font-semibold text-white">{summary?.currentStreak ?? 0} days</div>
+              <div className="mt-1 text-xs text-slate-400">Current</div>
+            </div>
+            <div className="text-right">
+              <div className="text-xl font-semibold text-white">{summary?.longestStreak ?? 0}</div>
+              <div className="text-xs text-slate-400">Best</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card-surface p-5">
+        <SectionTitle icon={Target} title="7-day Life Score trend" />
+        {lifeScoreLoading && <p className="text-sm text-slate-400">Loading your recent scores...</p>}
+        {!lifeScoreLoading && lifeScoreError && <p className="text-sm text-rose-200">{lifeScoreError}</p>}
+        {!lifeScoreLoading && !lifeScoreError && lifeScoreHistory.length === 0 && (
+          <p className="text-sm text-slate-400">Log your daily progress to see your Life Score trend.</p>
+        )}
+        {!lifeScoreLoading && !lifeScoreError && lifeScoreHistory.length > 0 && (
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={lifeScoreHistory}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                <XAxis dataKey="date" stroke="#94a3b8" />
+                <YAxis domain={[0, 100]} stroke="#94a3b8" />
+                <Tooltip />
+                <Line type="monotone" dataKey="score" name="Life Score" stroke="#22d3ee" strokeWidth={3} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
+
+      <div className="card-surface p-5">
+        <SectionTitle icon={Sparkles} title="Daily insight" />
+        <p className="text-base leading-7 text-slate-200">
+          {dailyInsightError || dailyInsight || 'Loading your personalized insight...'}
+        </p>
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
@@ -313,6 +371,30 @@ function DailyLogPage() {
   const [date, setDate] = React.useState(new Date().toISOString().slice(0, 10));
   const [status, setStatus] = React.useState('');
   const [saving, setSaving] = React.useState(false);
+  const [exportFrom, setExportFrom] = React.useState('');
+  const [exportTo, setExportTo] = React.useState('');
+  const [exporting, setExporting] = React.useState(false);
+
+  React.useEffect(() => {
+    let active = true;
+
+    fetchLogs()
+      .then(({ data }) => {
+        if (!active) return;
+        const savedLog = (data.logs || []).find((log) => log.date === date);
+        setForm(savedLog
+          ? Object.fromEntries(fields.map(([key]) => [key, savedLog[key] ?? '']))
+          : Object.fromEntries(fields.map(([key]) => [key, ''])));
+      })
+      .catch(() => {
+        if (active) setStatus('Unable to load the saved log for this date.');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [date]);
+
   const save = async (event) => {
     event.preventDefault();
     setSaving(true);
@@ -327,10 +409,45 @@ function DailyLogPage() {
     }
   };
 
+  const exportLogs = async () => {
+    setExporting(true);
+    setStatus('');
+    try {
+      const { data } = await fetchLogs();
+      const logs = getExportableLogs(data.logs, user?.id, exportFrom, exportTo);
+      if (logs.length === 0) {
+        setStatus('No daily logs match the selected date range.');
+        return;
+      }
+      const range = exportFrom || exportTo ? `-${exportFrom || 'start'}-to-${exportTo || 'end'}` : '';
+      downloadCsv(dailyLogsToCsv(logs), `lifeos-daily-logs${range}.csv`);
+      setStatus(`${logs.length} daily log${logs.length === 1 ? '' : 's'} exported.`);
+    } catch (error) {
+      setStatus(error.response?.data?.message || error.message || 'Unable to export daily logs.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <form onSubmit={save} className="space-y-6">
       <div className="card-surface p-5">
-        <SectionTitle icon={CalendarCheck2} title="Daily log" />
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <SectionTitle icon={CalendarCheck2} title="Daily log" />
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-xs text-slate-400">
+              From
+              <input type="date" value={exportFrom} onChange={(event) => setExportFrom(event.target.value)} className="ml-2 rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-1.5 text-slate-100" />
+            </label>
+            <label className="text-xs text-slate-400">
+              To
+              <input type="date" value={exportTo} onChange={(event) => setExportTo(event.target.value)} className="ml-2 rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-1.5 text-slate-100" />
+            </label>
+            <button type="button" onClick={exportLogs} disabled={exporting} className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-sm font-medium text-cyan-200 disabled:opacity-60">
+              {exporting ? 'Exporting...' : 'Export CSV'}
+            </button>
+          </div>
+        </div>
         <label className="mb-4 block max-w-xs"><span className="mb-2 block text-sm text-slate-300">Date</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2.5 text-slate-100" /></label>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {fields.map(([key, label, type]) => (

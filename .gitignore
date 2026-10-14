@@ -10,3 +10,4 @@ ml-service/models/*.joblib
 dist/
 coverage/
 *.log
+ui.mp4

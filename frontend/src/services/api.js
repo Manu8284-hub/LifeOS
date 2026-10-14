@@ -15,6 +15,8 @@ api.interceptors.request.use((config) => {
 
 export const fetchSummary = () => api.get('/analytics/summary');
 export const fetchTrends = () => api.get('/analytics/trends');
+export const fetchLifeScoreHistory = () => api.get('/analytics/life-score');
+export const fetchDailyInsight = () => api.get('/analytics/daily-insight');
 export const fetchLogs = () => api.get('/logs');
 export const createLog = (payload) => api.post('/logs', payload);
 export const fetchGoals = () => api.get('/goals');

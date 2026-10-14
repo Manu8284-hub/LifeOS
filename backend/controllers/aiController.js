@@ -4,11 +4,14 @@ import User from '../models/User.js';
 import DailyLog from '../models/DailyLog.js';
 import Goal from '../models/Goal.js';
 import { isDatabaseConnected } from '../config/db.js';
+import { answerCoachQuestion, buildCoachContext } from '../services/coachService.js';
 
 const getUserContext = async (userId) => {
   if (!isDatabaseConnected()) {
-    const user = demoState.users.find((item) => item.id === userId) || demoState.users[0];
-    return { user, logs: demoState.logs.filter((log) => log.userId === user.id), goals: demoState.goals.filter((goal) => goal.userId === user.id), recommendations: demoState.recommendations };
+    const user = demoState.users.find((item) => item.id === userId);
+    const logs = user ? demoState.logs.filter((log) => log.userId === user.id) : [];
+    const goals = demoState.goals.filter((goal) => goal.userId === userId);
+    return { user, logs, goals, recommendations: generateRecommendations(logs, user || {}, goals) };
   }
   const [user, logs, goals] = await Promise.all([
     User.findById(userId).lean(),
@@ -20,25 +23,13 @@ const getUserContext = async (userId) => {
 
 export const chatWithAI = async (req, res) => {
   const { question } = req.body;
+  if (!question?.trim()) return res.status(400).json({ success: false, message: 'A question is required.' });
   const { user, logs, goals, recommendations } = await getUserContext(req.user?.id);
-  const aiContext = {
-    recentLogs: logs.slice(-5),
-    goals,
-    recommendations,
-    summary: { averageLife: logs.reduce((sum, item) => sum + (item.lifeScore || 72), 0) / Math.max(logs.length, 1) },
-  };
+  const sortedLogs = [...logs].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const aiContext = buildCoachContext({ user, logs: sortedLogs, goals, recommendations });
+  const answer = answerCoachQuestion(question, aiContext);
 
-  const answer = question?.toLowerCase().includes('productivity')
-    ? 'Your productivity is strongest on days with at least 2.5 hours of focused study and at least 2 hours of coding. Reducing gaming before 10 p.m. should improve your momentum.'
-    : question?.toLowerCase().includes('coding')
-      ? 'Your coding trend improves when you protect your after-class block. A 90-minute focused sprint with a clear goal will likely outperform scattered second-screen sessions.'
-      : question?.toLowerCase().includes('gaming')
-        ? 'Your gaming minutes remain high enough to shrink your available recovery and study time. A 1–1.5 hour reduction would likely increase your focus and daily life score.'
-        : question?.toLowerCase().includes('study')
-          ? 'Your most successful study days include a clear block before 8 p.m. and a short review loop after coding sessions. Try a 60-minute deep-work block daily.'
-          : `Based on your AI context, your recent performance suggests a consistent need for better sleep and a more focused daily plan. Your best days have both study and coding above 2 hours.`;
-
-  return res.status(200).json({ success: true, answer, context: aiContext, mode: 'demo' });
+  return res.status(200).json({ success: true, answer, context: aiContext, mode: 'contextual-fallback' });
 };
 
 export const getRecommendations = async (req, res) => {
