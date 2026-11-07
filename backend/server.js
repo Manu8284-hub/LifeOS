@@ -3,8 +3,16 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import rateLimit from 'express-rate-limit';
 import { connectDB, isDatabaseConnected } from './config/db.js';
+import { registerClient } from './services/sseService.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config();
 import authRoutes from './routes/authRoutes.js';
 import logRoutes from './routes/logRoutes.js';
 import goalRoutes from './routes/goalRoutes.js';
@@ -39,6 +47,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/future', futureRoutes);
 app.use('/api/achievements', achievementRoutes);
+app.get('/api/events', registerClient);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, message: 'LifeOS AI backend is running.', demoMode: !isDatabaseConnected(), database: isDatabaseConnected() ? 'connected' : 'demo' });

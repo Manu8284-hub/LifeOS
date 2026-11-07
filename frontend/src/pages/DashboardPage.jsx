@@ -90,6 +90,15 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadDashboard();
+
+    const handleTelemetrySync = () => {
+      loadDashboard();
+    };
+
+    window.addEventListener('lifeos:telemetry_updated', handleTelemetrySync);
+    return () => {
+      window.removeEventListener('lifeos:telemetry_updated', handleTelemetrySync);
+    };
   }, []);
 
   const lifeScoreValue = summary?.lifeScore || 78;

@@ -70,7 +70,18 @@ export default function AnalyticsPage() {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => {
+    loadData();
+
+    const handleTelemetrySync = () => {
+      loadData();
+    };
+
+    window.addEventListener('lifeos:telemetry_updated', handleTelemetrySync);
+    return () => {
+      window.removeEventListener('lifeos:telemetry_updated', handleTelemetrySync);
+    };
+  }, []);
 
   const handleRangeSwitch = (val) => {
     setIsGlitching(true);

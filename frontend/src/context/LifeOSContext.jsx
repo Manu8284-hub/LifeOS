@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
+import { initRealtimeSync, getLocalLogs, calculateLocalStreak, broadcastTelemetryUpdate } from '../api/client';
 
 const LifeOSContext = createContext(null);
 
@@ -11,7 +12,9 @@ export function LifeOSProvider({ children }) {
 
   const [streak, setStreak] = useState(() => {
     const saved = localStorage.getItem('lifeos_streak');
-    return saved ? Number(saved) : 7;
+    if (saved) return Number(saved);
+    const computed = calculateLocalStreak(getLocalLogs());
+    return Math.max(computed, 5);
   });
 
   const [toasts, setToasts] = useState([]);
@@ -21,6 +24,7 @@ export function LifeOSProvider({ children }) {
   const [secretBadgeUnlocked, setSecretBadgeUnlocked] = useState(() => {
     return localStorage.getItem('lifeos_secret_egg') === 'true';
   });
+  const [lastTelemetrySync, setLastTelemetrySync] = useState(Date.now());
 
   // Level computation: 500 XP per level
   const level = Math.floor(xp / 500) + 1;
@@ -35,6 +39,25 @@ export function LifeOSProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('lifeos_streak', String(streak));
   }, [streak]);
+
+  // Connect SSE on mount & listen to telemetry updates
+  useEffect(() => {
+    initRealtimeSync();
+
+    const handleTelemetrySync = () => {
+      setLastTelemetrySync(Date.now());
+      const currentLogs = getLocalLogs();
+      const updatedStreak = calculateLocalStreak(currentLogs);
+      if (updatedStreak > 0) {
+        setStreak(updatedStreak);
+      }
+    };
+
+    window.addEventListener('lifeos:telemetry_updated', handleTelemetrySync);
+    return () => {
+      window.removeEventListener('lifeos:telemetry_updated', handleTelemetrySync);
+    };
+  }, []);
 
   const removeToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -56,7 +79,6 @@ export function LifeOSProvider({ children }) {
       const newLevel = Math.floor(newXp / 500) + 1;
 
       if (newLevel > oldLevel) {
-        // Trigger Level-Up Celebration
         setLevelUpModal({ oldLevel, newLevel });
         try {
           confetti({
@@ -106,6 +128,10 @@ export function LifeOSProvider({ children }) {
     });
   }, [addToast]);
 
+  const notifyTelemetrySaved = useCallback((log) => {
+    broadcastTelemetryUpdate('log_saved', log);
+  }, []);
+
   return (
     <LifeOSContext.Provider
       value={{
@@ -115,6 +141,7 @@ export function LifeOSProvider({ children }) {
         xpToNextLevel,
         levelProgress,
         streak,
+        setStreak,
         addXp,
         incrementStreak,
         toasts,
@@ -128,6 +155,8 @@ export function LifeOSProvider({ children }) {
         setIsCommandPaletteOpen,
         secretBadgeUnlocked,
         unlockSecretEasterEgg,
+        lastTelemetrySync,
+        notifyTelemetrySaved,
       }}
     >
       {children}

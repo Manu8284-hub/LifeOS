@@ -55,7 +55,9 @@ export const calculateLifeScoreBreakdown = (log = {}, user = {}) => {
     financialScore * 0.1
   );
 
-  return {
+  const finalLifeScore = Math.min(100, Math.max(0, lifeScore));
+
+  const breakdown = {
     studyScore,
     codingScore,
     healthScore,
@@ -63,6 +65,13 @@ export const calculateLifeScoreBreakdown = (log = {}, user = {}) => {
     digitalScore,
     financialScore,
     financeScore: financialScore,
-    lifeScore: Math.min(100, Math.max(0, lifeScore)),
+    lifeScore: finalLifeScore,
+    totalScore: finalLifeScore,
+  };
+
+  return {
+    ...breakdown,
+    totalScore: finalLifeScore,
+    breakdown,
   };
 };

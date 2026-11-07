@@ -27,7 +27,10 @@ export const getTrends = async (req, res) => {
     return res.status(200).json({ success: true, trends: logs.map(toTrend) });
   }
   const user = demoState.users.find((item) => item.id === req.user?.id) || demoState.users[0];
-  const logs = demoState.logs.filter((log) => log.userId === user.id).slice(-30);
+  const logs = demoState.logs
+    .filter((log) => log.userId === user.id)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-30);
 
   const trends = logs.map((log) => ({
     date: log.date,

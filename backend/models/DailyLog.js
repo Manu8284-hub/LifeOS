@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const dailyLogSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    userId: { type: mongoose.Schema.Types.Mixed, required: true },
     date: { type: String, required: true },
     studyHours: { type: Number, default: 0 },
     codingHours: { type: Number, default: 0 },
