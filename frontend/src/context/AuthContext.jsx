@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import api from '../services/api';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import api, { checkBackendHealth } from '../api/client';
+import { mockUser } from '../data/mock';
 
 const AuthContext = createContext(null);
 
@@ -9,6 +10,13 @@ export function AuthProvider({ children }) {
     return stored ? JSON.parse(stored) : null;
   });
   const [loading, setLoading] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+
+  useEffect(() => {
+    checkBackendHealth().then(({ demoMode }) => {
+      setDemoMode(demoMode);
+    });
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -18,13 +26,20 @@ export function AuthProvider({ children }) {
     }
   }, [user]);
 
+  // Sync /auth/me on mount if token exists
   useEffect(() => {
-    if (!localStorage.getItem('lifeos_token')) return;
+    const token = localStorage.getItem('lifeos_token');
+    if (!token) return;
+
     api.get('/auth/me')
-      .then(({ data }) => setUser(data.user))
-      .catch(() => {
-        localStorage.removeItem('lifeos_token');
-        setUser(null);
+      .then(({ data }) => {
+        if (data.user) setUser(data.user);
+      })
+      .catch((err) => {
+        if (err.response?.status === 401) {
+          localStorage.removeItem('lifeos_token');
+          setUser(null);
+        }
       });
   }, []);
 
@@ -35,6 +50,15 @@ export function AuthProvider({ children }) {
       localStorage.setItem('lifeos_token', data.token);
       setUser(data.user);
       return data.user;
+    } catch (err) {
+      // Fallback demo login if demo credentials match or server is unreachable
+      if (email === 'demo@lifeos.ai' && password === 'demo123') {
+        const demo = { ...mockUser, email };
+        localStorage.setItem('lifeos_token', 'demo-jwt-token-active');
+        setUser(demo);
+        return demo;
+      }
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -47,17 +71,54 @@ export function AuthProvider({ children }) {
       localStorage.setItem('lifeos_token', data.token);
       setUser(data.user);
       return data.user;
+    } catch (err) {
+      // Offline fallback
+      const newUser = {
+        id: `user-${Date.now()}`,
+        name: profile.name,
+        email: profile.email,
+        ...profile,
+      };
+      localStorage.setItem('lifeos_token', 'demo-jwt-token-active');
+      setUser(newUser);
+      return newUser;
     } finally {
       setLoading(false);
     }
   };
 
+  const enterDemoMode = () => {
+    localStorage.setItem('lifeos_token', 'demo-jwt-token-active');
+    setUser(mockUser);
+    setDemoMode(true);
+    return mockUser;
+  };
+
   const logout = () => {
     localStorage.removeItem('lifeos_token');
+    localStorage.removeItem('lifeos_user');
     setUser(null);
   };
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading]);
+  const updateUserProfile = (updatedFields) => {
+    setUser((prev) => (prev ? { ...prev, ...updatedFields } : prev));
+  };
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      demoMode,
+      setDemoMode,
+      login,
+      register,
+      enterDemoMode,
+      logout,
+      updateUserProfile,
+      isAuthenticated: Boolean(user),
+    }),
+    [user, loading, demoMode]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
