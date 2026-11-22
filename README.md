@@ -21,6 +21,41 @@ LifeOS AI is a personal life management platform that turns user behavior data i
 
 ## Quick start
 
+### Run with Docker (Recommended)
+
+Run all services (MongoDB, Backend API, FastAPI ML Service, React Frontend) in one command:
+
+```bash
+docker compose up --build
+```
+
+For live development with code hot-reloading:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+```
+
+- **Frontend**: [http://localhost:5173](http://localhost:5173)
+- **Backend API**: [http://localhost:5000](http://localhost:5000) (Health: [http://localhost:5000/api/health](http://localhost:5000/api/health))
+- **ML Service**: [http://localhost:8000](http://localhost:8000) (Docs: [http://localhost:8000/docs](http://localhost:8000/docs))
+- **MongoDB**: `localhost:27017`
+
+To stop the containers:
+
+```bash
+docker compose down
+```
+
+To stop and remove data volumes:
+
+```bash
+docker compose down -v
+```
+
+---
+
+### Run Locally (Manual)
+
 ### 1) Backend
 
 ```bash

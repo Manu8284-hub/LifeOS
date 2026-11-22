@@ -1,0 +1,9 @@
+.git
+.gitignore
+.gemini
+node_modules
+dist
+__pycache__
+*.log
+.env
+
