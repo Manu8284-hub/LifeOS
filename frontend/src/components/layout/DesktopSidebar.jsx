@@ -1,144 +1,171 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import {
-  LayoutDashboard,
-  CalendarCheck2,
-  Target,
   BarChart3,
   BrainCircuit,
   CalendarDays,
-  Sparkles,
-  Trophy,
-  Settings,
-  LogOut,
   ChevronLeft,
   ChevronRight,
+  Code2,
+  GraduationCap,
+  Heart,
+  LayoutDashboard,
+  Moon,
+  Smartphone,
+  Sparkles,
+  Target,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import useEasterEgg from '../../hooks/useEasterEgg';
-import ScrambleText from '../hud/ScrambleText';
+import { useSound } from '../../context/SoundContext';
 
-const navItems = [
-  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'Daily Log', path: '/daily-log', icon: CalendarCheck2 },
-  { label: 'Goals', path: '/goals', icon: Target },
-  { label: 'Analytics', path: '/analytics', icon: BarChart3 },
-  { label: 'AI Coach', path: '/ai-coach', icon: BrainCircuit },
-  { label: 'Daily Plan', path: '/daily-plan', icon: CalendarDays },
-  { label: 'Future You', path: '/future-you', icon: Sparkles, highlight: true },
-  { label: 'Achievements', path: '/achievements', icon: Trophy },
-  { label: 'Settings', path: '/settings', icon: Settings },
+const navigationGroups = [
+  {
+    label: 'Overview',
+    items: [{ label: 'Overview', path: '/dashboard', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Track',
+    items: [
+      { label: 'Study', path: '/study', icon: GraduationCap },
+      { label: 'Coding', path: '/coding', icon: Code2 },
+      { label: 'Sleep', path: '/sleep', icon: Moon },
+      { label: 'Expenses', path: '/expenses', icon: Wallet },
+      { label: 'Screen time', path: '/screen-time', icon: Smartphone },
+      { label: 'Fitness', path: '/fitness', icon: Heart },
+    ],
+  },
+  {
+    label: 'Plan',
+    items: [
+      { label: 'Goals & habits', path: '/goals', icon: Target },
+      { label: 'Daily plan', path: '/daily-plan', icon: CalendarDays },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      { label: 'Analytics', path: '/analytics', icon: BarChart3 },
+      { label: 'AI Coach', path: '/ai-coach', icon: BrainCircuit },
+      { label: 'Future You', path: '/future-you', icon: Sparkles },
+    ],
+  },
 ];
 
-export default function DesktopSidebar({ isCollapsed, setIsCollapsed }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const { onLogoClick } = useEasterEgg();
-
-  const handleSignOut = () => {
-    logout();
-    navigate('/login');
-  };
+export default function DesktopSidebar({
+  isCollapsed,
+  setIsCollapsed,
+  isMobileOpen,
+  setIsMobileOpen,
+  onLogoClick,
+}) {
+  const { user } = useAuth();
+  const { play } = useSound();
+  const labelsClass = isMobileOpen ? 'inline' : isCollapsed ? 'hidden' : 'hidden lg:inline';
 
   return (
-    <aside
-      className={`hidden lg:flex flex-col sticky top-0 h-screen transition-all duration-300 z-30 shrink-0 border-r border-border bg-surface-elevated/40 backdrop-blur-xl ${
-        isCollapsed ? 'w-20' : 'w-64'
-      }`}
-    >
-      {/* Brand Header */}
-      <div className="flex items-center justify-between h-20 px-4 border-b border-border/60">
-        <div
-          onClick={onLogoClick}
-          className="flex items-center gap-3 cursor-pointer group select-none"
-          title="Click 7 times for a surprise"
-        >
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-primary via-purple-500 to-secondary flex items-center justify-center font-bold text-white shadow-glow group-hover:scale-105 transition-transform shrink-0">
-            <span className="font-heading text-lg">L</span>
-          </div>
-
-          {!isCollapsed && (
-            <div className="flex flex-col">
-              <span className="text-base font-bold font-hud text-text tracking-wider flex items-center gap-1.5">
-                LifeOS <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-primary/20 text-primary font-mono font-bold border border-primary/30">HUD</span>
-              </span>
-              <span className="text-[9px] uppercase tracking-widest text-primary/70 font-mono">
-                <ScrambleText text="COCKPIT.v2.4" speed={35} />
-              </span>
-            </div>
-          )}
-        </div>
-
+    <>
+      {isMobileOpen && (
         <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="p-1.5 rounded-xl text-muted hover:text-text hover:bg-surface border border-transparent hover:border-border transition-colors"
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
-      </div>
-
-      {/* Navigation links */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              title={isCollapsed ? item.label : undefined}
-              className={({ isActive }) =>
-                `group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 select-none ${
-                  isActive
-                    ? 'bg-primary/15 text-primary border border-primary/30 shadow-[0_0_20px_-3px_rgba(124,108,255,0.25)]'
-                    : 'text-muted hover:text-text hover:bg-surface border border-transparent'
-                }`
-              }
-            >
-              <Icon
-                className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${
-                  item.highlight ? 'text-secondary' : ''
-                }`}
-              />
-
-              {!isCollapsed && (
-                <span className="truncate">{item.label}</span>
-              )}
-
-              {item.highlight && !isCollapsed && (
-                <span className="ml-auto text-[10px] uppercase font-mono px-1.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/25">
-                  AI
-                </span>
-              )}
-            </NavLink>
-          );
-        })}
-      </nav>
-
-      {/* User Footer */}
-      <div className="p-3 border-t border-border/60">
-        <div className={`p-2.5 rounded-2xl glass-panel bg-surface/60 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
-          {!isCollapsed && (
-            <div className="flex items-center gap-2.5 truncate mr-2">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-secondary/40 to-primary/40 flex items-center justify-center font-bold text-xs text-text border border-white/10 shrink-0">
-                {user?.name?.[0]?.toUpperCase() || 'U'}
-              </div>
-              <div className="truncate">
-                <div className="text-xs font-semibold text-text truncate">{user?.name || 'Guest User'}</div>
-                <div className="text-[10px] text-muted truncate">{user?.email || 'demo@lifeos.ai'}</div>
-              </div>
-            </div>
-          )}
-
-          <button
-            onClick={handleSignOut}
-            className="p-2 rounded-xl text-muted hover:text-danger hover:bg-danger/10 transition-colors shrink-0"
-            title="Sign out"
+          type="button"
+          aria-label="Close navigation"
+          onClick={() => setIsMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+        />
+      )}
+      <aside
+        className={`${
+          isMobileOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[248px]' : 'hidden'
+        } h-screen flex-col border-r border-border bg-surface-elevated md:sticky md:top-0 md:z-30 md:flex md:w-16 md:shrink-0 lg:transition-[width] ${
+          isCollapsed ? 'lg:w-16' : 'lg:w-[248px]'
+        }`}
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-3">
+          <Link
+            to="/dashboard"
+            onClick={() => {
+              onLogoClick?.();
+              setIsMobileOpen(false);
+            }}
+            className="flex min-w-0 items-center gap-3"
+            aria-label="LifeOS overview"
           >
-            <LogOut className="h-4 w-4" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary text-accent-contrast font-heading font-bold">
+              L
+            </span>
+            <span className={`font-heading text-base font-semibold ${labelsClass}`}>LifeOS</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setIsMobileOpen(false)}
+            aria-label="Close navigation"
+            className="rounded-control p-2 text-muted hover:bg-surface-hover hover:text-text md:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden rounded-control p-2 text-muted hover:bg-surface-hover hover:text-text lg:flex"
+          >
+            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         </div>
-      </div>
-    </aside>
+
+        <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+          {navigationGroups.map((group) => (
+            <section key={group.label} className="mb-3">
+              <h2 className={`px-3 py-2 text-[11px] font-medium text-muted ${labelsClass}`}>
+                {group.label}
+              </h2>
+              <div className="space-y-1">
+                {group.items.map(({ label, path, icon: Icon }) => (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    title={isMobileOpen ? undefined : label}
+                    onClick={() => {
+                      play?.('tick');
+                      setIsMobileOpen(false);
+                    }}
+                    className={({ isActive }) =>
+                      `relative flex min-h-11 items-center gap-3 rounded-control border px-3 text-sm transition-colors ${
+                        isActive
+                          ? 'border-border bg-surface-hover text-text'
+                          : 'border-transparent text-muted hover:bg-surface-hover hover:text-text'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : ''}`} />
+                        <span className={`truncate ${labelsClass}`}>{label}</span>
+                        {isActive && (
+                          <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </section>
+          ))}
+        </nav>
+
+        <div className="mt-auto shrink-0 border-t border-border p-3">
+          <div className="flex min-h-11 items-center gap-3 rounded-control bg-surface-hover px-2">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+              {user?.name?.trim()?.[0]?.toUpperCase() || 'U'}
+            </span>
+            <div className={`min-w-0 ${labelsClass}`}>
+              <p className="truncate text-sm font-medium text-text">{user?.name || 'Your account'}</p>
+              <p className="truncate text-xs text-muted">{user?.email || 'LifeOS'}</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Flame, AlertOctagon } from 'lucide-react';
 import { usePerformance } from '../../context/PerformanceContext';
+import { getThemeColor } from '../../utils/themeColors';
 
 /**
  * StreakFlame — Procedural animated flame scaling with streak length:
@@ -19,35 +20,35 @@ export default function StreakFlame({ streak = 1, size = 'md' }) {
   const getFlameConfig = (days) => {
     if (days >= 100) {
       return {
-        color: '#00E5FF',
-        glow: 'rgba(0, 229, 255, 0.7)',
-        label: 'HYPER_CYAN',
+        color: getThemeColor('--accent'),
+        glow: getThemeColor('--accent'),
+        label: 'Streak',
         particles: 28,
         speed: 1.4,
       };
     }
     if (days >= 31) {
       return {
-        color: '#FF3DCB',
-        glow: 'rgba(255, 61, 203, 0.7)',
-        label: 'PLASMA_BLAZE',
+        color: getThemeColor('--accent'),
+        glow: getThemeColor('--accent'),
+        label: 'Streak',
         particles: 22,
         speed: 1.2,
       };
     }
     if (days >= 8) {
       return {
-        color: '#FF8800',
-        glow: 'rgba(255, 136, 0, 0.7)',
-        label: 'ROARING_FIRE',
+        color: getThemeColor('--accent'),
+        glow: getThemeColor('--accent'),
+        label: 'Streak',
         particles: 18,
         speed: 1.0,
       };
     }
     return {
-      color: '#FFB347',
-      glow: 'rgba(255, 179, 71, 0.5)',
-      label: 'SOLAR_EMBER',
+      color: getThemeColor('--accent'),
+      glow: getThemeColor('--accent'),
+      label: 'Streak',
       particles: 12,
       speed: 0.8,
     };
@@ -97,8 +98,7 @@ export default function StreakFlame({ streak = 1, size = 'md' }) {
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = config.color;
         ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = config.glow;
+        ctx.shadowBlur = 0;
         ctx.fill();
       });
 
@@ -130,7 +130,6 @@ export default function StreakFlame({ streak = 1, size = 'md' }) {
       style={{
         backgroundColor: `${config.color}15`,
         borderColor: `${config.color}40`,
-        boxShadow: `0 0 15px -3px ${config.glow}`,
       }}
       title={`${streak}-Day Streak (${config.label})`}
     >
@@ -145,7 +144,7 @@ export default function StreakFlame({ streak = 1, size = 'md' }) {
       ) : (
         <Flame
           className="h-4 w-4 shrink-0"
-          style={{ color: config.color, filter: `drop-shadow(0 0 6px ${config.glow})` }}
+          style={{ color: config.color }}
         />
       )}
 
@@ -154,7 +153,7 @@ export default function StreakFlame({ streak = 1, size = 'md' }) {
           {streak}
         </span>
         <span
-          className="hidden sm:inline font-mono text-[10px] font-bold uppercase tracking-wider"
+          className="hidden sm:inline text-[11px] font-medium"
           style={{ color: config.color }}
         >
           {streak === 1 ? 'DAY' : 'DAYS'}

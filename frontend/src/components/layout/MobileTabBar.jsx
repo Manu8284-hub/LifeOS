@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
-  CalendarCheck2,
+  GraduationCap,
+  Code2,
+  Moon,
+  Wallet,
+  Smartphone,
+  Heart,
   Target,
   BrainCircuit,
   Menu,
@@ -11,6 +16,7 @@ import {
   Sparkles,
   Trophy,
   Settings,
+  CalendarCheck2,
   LogOut,
   X,
   Plus,
@@ -30,10 +36,19 @@ export default function MobileTabBar() {
     navigate('/login');
   };
 
-  const moreItems = [
+  const allModules = [
+    { label: 'Study', path: '/study', icon: GraduationCap },
+    { label: 'Coding', path: '/coding', icon: Code2 },
+    { label: 'Sleep', path: '/sleep', icon: Moon },
+    { label: 'Expenses', path: '/expenses', icon: Wallet },
+    { label: 'Screen Time', path: '/screen-time', icon: Smartphone },
+    { label: 'Fitness', path: '/fitness', icon: Heart },
+    { label: 'Goals & Habits', path: '/goals', icon: Target },
     { label: 'Analytics', path: '/analytics', icon: BarChart3 },
+    { label: 'AI Life Coach', path: '/ai-coach', icon: BrainCircuit, badge: 'AI' },
+    { label: 'Future You', path: '/future-you', icon: Sparkles, badge: 'SIM' },
+    { label: 'Daily Telemetry', path: '/daily-log', icon: CalendarCheck2 },
     { label: 'Daily Plan', path: '/daily-plan', icon: CalendarDays },
-    { label: 'Future You', path: '/future-you', icon: Sparkles, badge: 'AI' },
     { label: 'Achievements', path: '/achievements', icon: Trophy },
     { label: 'Settings', path: '/settings', icon: Settings },
   ];
@@ -55,15 +70,15 @@ export default function MobileTabBar() {
         </NavLink>
 
         <NavLink
-          to="/daily-log"
+          to="/study"
           className={({ isActive }) =>
             `flex flex-col items-center justify-center gap-1 w-14 py-1 text-[11px] font-medium transition-colors ${
               isActive ? 'text-primary' : 'text-muted'
             }`
           }
         >
-          <CalendarCheck2 className="h-5 w-5" />
-          <span>Log</span>
+          <GraduationCap className="h-5 w-5" />
+          <span>Study</span>
         </NavLink>
 
         {/* Center Floating Quick-Log Button */}
@@ -76,15 +91,15 @@ export default function MobileTabBar() {
         </button>
 
         <NavLink
-          to="/goals"
+          to="/coding"
           className={({ isActive }) =>
             `flex flex-col items-center justify-center gap-1 w-14 py-1 text-[11px] font-medium transition-colors ${
               isActive ? 'text-primary' : 'text-muted'
             }`
           }
         >
-          <Target className="h-5 w-5" />
-          <span>Goals</span>
+          <Code2 className="h-5 w-5" />
+          <span>Code</span>
         </NavLink>
 
         <button
@@ -98,54 +113,57 @@ export default function MobileTabBar() {
 
       {/* "More" Sheet Drawer */}
       {isMoreOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 overflow-hidden">
+        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm animate-fade-in"
             onClick={() => setIsMoreOpen(false)}
           />
 
-          <div className="fixed inset-x-0 bottom-0 glass-panel bg-surface-elevated/95 border-t border-border-strong rounded-t-3xl p-6 shadow-2xl animate-in slide-in-from-bottom duration-250">
-            <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
-              <span className="font-heading font-bold text-lg text-text">More Views & Tools</span>
+          <div className="relative glass-panel bg-surface-elevated/98 border-t border-border rounded-t-3xl p-5 space-y-4 max-h-[80vh] overflow-y-auto animate-slide-up">
+            <div className="flex items-center justify-between pb-3 border-b border-border/60">
+              <span className="font-hud font-bold text-text text-sm uppercase tracking-wider">
+                LifeOS Command Modules
+              </span>
               <button
                 onClick={() => setIsMoreOpen(false)}
-                className="p-1.5 rounded-xl text-muted hover:text-text hover:bg-surface"
+                className="p-1 rounded-lg text-muted hover:text-text"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mb-6">
-              {moreItems.map((item) => {
+            <div className="grid grid-cols-2 gap-2.5">
+              {allModules.map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink
                     key={item.path}
                     to={item.path}
                     onClick={() => setIsMoreOpen(false)}
-                    className="flex items-center gap-3 p-3 rounded-2xl glass-panel bg-surface/50 text-text hover:border-primary/40 text-sm font-medium"
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 p-3 rounded-2xl border text-xs font-mono transition-all ${
+                        isActive
+                          ? 'border-primary/50 bg-primary/15 text-primary font-bold shadow-glow-primary'
+                          : 'border-border/80 bg-surface/60 text-muted hover:text-text'
+                      }`
+                    }
                   >
-                    <div className="p-2 rounded-xl bg-primary/10 text-primary">
-                      <Icon className="h-4 w-4" />
-                    </div>
+                    <Icon className="h-4 w-4 shrink-0 text-primary" />
                     <span className="truncate">{item.label}</span>
-                    {item.badge && (
-                      <span className="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">
-                        {item.badge}
-                      </span>
-                    )}
                   </NavLink>
                 );
               })}
             </div>
 
-            <button
-              onClick={handleSignOut}
-              className="w-full flex items-center justify-center gap-2 p-3 rounded-xl border border-danger/30 text-danger bg-danger/5 hover:bg-danger/10 text-sm font-medium"
-            >
-              <LogOut className="h-4 w-4" />
-              <span>Sign out</span>
-            </button>
+            <div className="pt-2 border-t border-border/60">
+              <button
+                onClick={handleSignOut}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-accent/30 bg-accent/10 text-accent font-mono text-xs font-bold"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign Out
+              </button>
+            </div>
           </div>
         </div>
       )}

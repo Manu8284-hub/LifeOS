@@ -33,11 +33,15 @@ export function AuthProvider({ children }) {
 
     api.get('/auth/me')
       .then(({ data }) => {
-        if (data.user) setUser(data.user);
+        if (data.user) {
+          localStorage.setItem('lifeos_user', JSON.stringify(data.user));
+          setUser(data.user);
+        }
       })
       .catch((err) => {
-        if (err.response?.status === 401) {
+        if ([401, 404].includes(err.response?.status)) {
           localStorage.removeItem('lifeos_token');
+          localStorage.removeItem('lifeos_user');
           setUser(null);
         }
       });
@@ -48,6 +52,7 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await api.post('/auth/login', { email, password });
       localStorage.setItem('lifeos_token', data.token);
+      localStorage.setItem('lifeos_user', JSON.stringify(data.user));
       setUser(data.user);
       return data.user;
     } catch (err) {
@@ -55,10 +60,24 @@ export function AuthProvider({ children }) {
       if (email === 'demo@lifeos.ai' && password === 'demo123') {
         const demo = { ...mockUser, email };
         localStorage.setItem('lifeos_token', 'demo-jwt-token-active');
+        localStorage.setItem('lifeos_user', JSON.stringify(demo));
         setUser(demo);
         return demo;
       }
       throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loginWithGoogle = async (credential) => {
+    setLoading(true);
+    try {
+      const { data } = await api.post('/auth/google', { credential });
+      localStorage.setItem('lifeos_token', data.token);
+      localStorage.setItem('lifeos_user', JSON.stringify(data.user));
+      setUser(data.user);
+      return data.user;
     } finally {
       setLoading(false);
     }
@@ -69,19 +88,9 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await api.post('/auth/register', profile);
       localStorage.setItem('lifeos_token', data.token);
+      localStorage.setItem('lifeos_user', JSON.stringify(data.user));
       setUser(data.user);
       return data.user;
-    } catch (err) {
-      // Offline fallback
-      const newUser = {
-        id: `user-${Date.now()}`,
-        name: profile.name,
-        email: profile.email,
-        ...profile,
-      };
-      localStorage.setItem('lifeos_token', 'demo-jwt-token-active');
-      setUser(newUser);
-      return newUser;
     } finally {
       setLoading(false);
     }
@@ -89,6 +98,7 @@ export function AuthProvider({ children }) {
 
   const enterDemoMode = () => {
     localStorage.setItem('lifeos_token', 'demo-jwt-token-active');
+    localStorage.setItem('lifeos_user', JSON.stringify(mockUser));
     setUser(mockUser);
     setDemoMode(true);
     return mockUser;
@@ -111,6 +121,7 @@ export function AuthProvider({ children }) {
       demoMode,
       setDemoMode,
       login,
+      loginWithGoogle,
       register,
       enterDemoMode,
       logout,

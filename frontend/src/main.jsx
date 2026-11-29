@@ -9,6 +9,13 @@ import { ThemeProvider } from './context/ThemeContext';
 import { PerformanceProvider } from './context/PerformanceContext';
 import { SoundProvider } from './context/SoundContext';
 import { LifeOSProvider } from './context/LifeOSContext';
+import { useAuth } from './context/AuthContext';
+
+function AccountScopedLifeOSProvider({ children }) {
+  const { user } = useAuth();
+  const accountKey = user?.id || user?.email || 'guest';
+  return <LifeOSProvider key={accountKey}>{children}</LifeOSProvider>;
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -17,9 +24,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <PerformanceProvider>
           <SoundProvider>
             <AuthProvider>
-              <LifeOSProvider>
+              <AccountScopedLifeOSProvider>
                 <App />
-              </LifeOSProvider>
+              </AccountScopedLifeOSProvider>
             </AuthProvider>
           </SoundProvider>
         </PerformanceProvider>

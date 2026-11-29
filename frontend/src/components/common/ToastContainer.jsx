@@ -16,7 +16,7 @@ export default function ToastContainer({ toasts, removeToast }) {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-2xl glass-panel bg-surface-elevated/95 border border-border-strong shadow-xl text-sm animate-in slide-in-from-bottom-3 duration-200"
+          className="pointer-events-auto flex items-center justify-between gap-3 rounded-card border border-border bg-surface p-4 text-sm animate-in slide-in-from-bottom-3 duration-200"
         >
           <div className="flex items-center gap-3">
             {icons[toast.type] || icons.info}

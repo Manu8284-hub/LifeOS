@@ -5,7 +5,7 @@ export default function ProgressRing({
   max = 100,
   size = 100,
   strokeWidth = 8,
-  color = '#7C6CFF',
+  color = 'var(--accent)',
   gradientId,
   gradientColors,
   label,

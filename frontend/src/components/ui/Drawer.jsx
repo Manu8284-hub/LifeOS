@@ -34,7 +34,7 @@ export default function Drawer({
       />
 
       <div className={`fixed inset-y-0 right-0 max-w-full flex ${position === 'bottom' ? 'bottom-0 top-auto inset-x-0' : ''}`}>
-        <div className="w-screen max-w-md glass-panel bg-surface-elevated/95 border-l border-border-strong p-6 shadow-2xl flex flex-col h-full overflow-y-auto animate-in slide-in-from-right duration-300">
+        <div className="flex h-full w-screen max-w-md flex-col overflow-y-auto border-l border-border bg-surface p-6 animate-in slide-in-from-right duration-300">
           <div className="flex items-center justify-between pb-4 border-b border-border mb-6">
             <h3 className="text-lg font-bold font-heading text-text">{title}</h3>
             <button

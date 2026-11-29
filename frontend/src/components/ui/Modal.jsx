@@ -37,7 +37,7 @@ export default function Modal({
 
       {/* Dialog container */}
       <div
-        className={`relative w-full ${maxWidth} glass-panel bg-surface-elevated/90 border border-border-strong rounded-3xl p-6 sm:p-7 shadow-2xl z-10 transition-all duration-200 animate-in zoom-in-95 ${className}`}
+        className={`relative z-10 w-full ${maxWidth} rounded-card border border-border bg-surface p-6 transition-all duration-200 animate-in zoom-in-95 sm:p-7 ${className}`}
         role="dialog"
         aria-modal="true"
       >

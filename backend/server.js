@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import rateLimit from 'express-rate-limit';
 import { connectDB, isDatabaseConnected } from './config/db.js';
 import { registerClient } from './services/sseService.js';
+import { protect } from './middleware/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,6 +21,12 @@ import analyticsRoutes from './routes/analyticsRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import futureRoutes from './routes/futureRoutes.js';
 import achievementRoutes from './routes/achievementRoutes.js';
+import studyRoutes from './routes/studyRoutes.js';
+import codingRoutes from './routes/codingRoutes.js';
+import sleepRoutes from './routes/sleepRoutes.js';
+import expenseRoutes from './routes/expenseRoutes.js';
+import screenTimeRoutes from './routes/screenTimeRoutes.js';
+import fitnessRoutes from './routes/fitnessRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -37,17 +44,33 @@ const aiLimiter = rateLimit({
   max: 40,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
   message: { success: false, message: 'Too many AI requests. Please wait a moment and try again.' },
 });
 
-app.use('/api/auth', authRoutes);
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { success: false, message: 'Too many authentication attempts. Please wait 15 minutes.' },
+});
+
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/logs', logRoutes);
 app.use('/api/goals', goalRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/study', studyRoutes);
+app.use('/api/coding', codingRoutes);
+app.use('/api/sleep', sleepRoutes);
+app.use('/api/expenses', expenseRoutes);
+app.use('/api/screen-time', screenTimeRoutes);
+app.use('/api/fitness', fitnessRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/future', futureRoutes);
 app.use('/api/achievements', achievementRoutes);
-app.get('/api/events', registerClient);
+app.get('/api/events', protect, registerClient);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, message: 'LifeOS AI backend is running.', demoMode: !isDatabaseConnected(), database: isDatabaseConnected() ? 'connected' : 'demo' });

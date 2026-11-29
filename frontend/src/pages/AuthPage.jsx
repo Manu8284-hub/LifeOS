@@ -4,6 +4,7 @@ import { Eye, EyeOff, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
 import AuroraBackground from '../components/common/AuroraBackground';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useAuth } from '../context/AuthContext';
 
 export default function AuthPage() {
@@ -21,7 +22,7 @@ export default function AuthPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { login, register, enterDemoMode } = useAuth();
+  const { login, loginWithGoogle, register, enterDemoMode } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -55,6 +56,19 @@ export default function AuthPage() {
   const handleContinueDemo = () => {
     enterDemoMode();
     navigate('/dashboard');
+  };
+
+  const handleGoogleCredential = async (credential) => {
+    setError('');
+    setLoading(true);
+    try {
+      await loginWithGoogle(credential);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Google sign-in failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -204,6 +218,13 @@ export default function AuthPage() {
                 {mode === 'login' ? 'Sign in to LifeOS' : 'Create Account'}
               </Button>
             </form>
+
+            <div className="my-5 flex items-center gap-3 text-xs text-muted">
+              <span className="h-px flex-1 bg-border" />
+              <span>or continue with</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} />
 
             <div className="mt-6 pt-6 border-t border-border flex flex-col gap-3">
               <Button

@@ -23,7 +23,7 @@ export default function ScanlinesOverlay() {
       <div
         className="absolute inset-0 opacity-[0.025]"
         style={{
-          backgroundImage: 'radial-gradient(#00E5FF 0.5px, transparent 0.5px)',
+          backgroundImage: 'radial-gradient(var(--accent) 0.5px, transparent 0.5px)',
           backgroundSize: '24px 24px',
         }}
       />

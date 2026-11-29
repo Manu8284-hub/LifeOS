@@ -22,11 +22,11 @@ export default function Button({
   };
 
   const variantClasses = {
-    primary: 'bg-primary text-white hover:bg-primary-hover shadow-glow hover:shadow-[0_0_30px_-4px_rgba(124,108,255,0.4)] border border-primary/40',
-    secondary: 'bg-secondary text-slate-950 font-semibold hover:bg-secondary-hover shadow-glow-teal border border-secondary/30',
+    primary: 'bg-primary text-accent-contrast hover:bg-primary-hover shadow-none border border-primary/40',
+    secondary: 'bg-surface-hover text-text font-semibold hover:bg-surface shadow-none border border-border',
     outline: 'border border-border bg-surface text-text hover:bg-surface-elevated hover:border-border-strong',
     ghost: 'text-muted hover:text-text hover:bg-surface',
-    danger: 'bg-danger text-white hover:bg-red-500 shadow-sm border border-danger/40',
+    danger: 'bg-danger text-background hover:bg-danger/80 shadow-none border border-danger/40',
     subtle: 'bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20',
   };
 

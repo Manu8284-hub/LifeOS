@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { getThemeColor } from '../../utils/themeColors';
 
 /**
  * MatrixRainOverlay — Triggered on Konami Code easter egg for 5 seconds.
@@ -24,11 +25,13 @@ export default function MatrixRainOverlay({ isActive, onComplete }) {
     let animationFrameId = null;
 
     const render = () => {
-      ctx.fillStyle = 'rgba(3, 5, 11, 0.12)';
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = getThemeColor('--bg');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = '#00E5FF';
-      ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = getThemeColor('--accent');
+      ctx.font = `${fontSize}px Inter, sans-serif`;
 
       for (let i = 0; i < drops.length; i++) {
         const text = chars[Math.floor(Math.random() * chars.length)];

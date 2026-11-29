@@ -132,15 +132,15 @@ export default function TerminalOverlay({ isOpen, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Embedded Cockpit Terminal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 animate-in fade-in duration-200 sm:p-6"
     >
-      <div className="relative w-full max-w-2xl h-[460px] rounded-2xl glass-panel border border-primary/50 shadow-[0_0_50px_rgba(0,229,255,0.25)] flex flex-col overflow-hidden font-mono text-xs select-none">
+      <div className="relative flex h-[460px] w-full max-w-2xl select-none flex-col overflow-hidden rounded-card border border-border bg-surface text-sm">
         {/* Terminal Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border/80 bg-surface-elevated/60">
           <div className="flex items-center gap-2">
             <TerminalIcon className="h-4 w-4 text-primary" />
-            <span className="font-hud text-xs font-bold uppercase text-primary tracking-wider">
-              LifeOS Root Terminal
+            <span className="font-heading text-sm font-semibold text-text">
+              LifeOS command line
             </span>
             <span className="text-[10px] text-muted hidden sm:inline">
               [Press ` or ESC to close]

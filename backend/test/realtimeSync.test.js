@@ -33,32 +33,42 @@ test('auth middleware accepts demo-jwt-token-active and assigns demo user', () =
 });
 
 test('sseService registers client and broadcasts events', () => {
-  let headersSet = {};
-  let writtenData = [];
+  const createClient = (userId) => {
+    const headersSet = {};
+    const writtenData = [];
+    const handlers = {};
+    const fakeRes = {
+      setHeader(key, val) {
+        headersSet[key] = val;
+      },
+      flushHeaders() {},
+      write(str) {
+        writtenData.push(str);
+      },
+    };
+    const fakeReq = {
+      user: { id: userId },
+      on(event, handler) {
+        handlers[event] = handler;
+      },
+    };
 
-  const fakeRes = {
-    setHeader(key, val) {
-      headersSet[key] = val;
-    },
-    flushHeaders() {},
-    write(str) {
-      writtenData.push(str);
-    },
-    on() {},
+    registerClient(fakeReq, fakeRes);
+    return { headersSet, writtenData, close: () => handlers.close() };
   };
 
-  const fakeReq = {
-    on() {},
-  };
+  const firstUser = createClient('user-one');
+  const secondUser = createClient('user-two');
+  assert.equal(firstUser.headersSet['Content-Type'], 'text/event-stream');
+  assert.equal(firstUser.writtenData.length, 1);
+  assert.match(firstUser.writtenData[0], /connected/);
 
-  registerClient(fakeReq, fakeRes);
-  assert.equal(headersSet['Content-Type'], 'text/event-stream');
-  assert.equal(writtenData.length, 1);
-  assert.match(writtenData[0], /connected/);
-
-  broadcastEvent('test_event', { payload: 'hello' });
-  assert.equal(writtenData.length, 2);
-  assert.match(writtenData[1], /test_event/);
+  broadcastEvent('test_event', { userId: 'user-one', payload: 'hello' });
+  assert.equal(firstUser.writtenData.length, 2);
+  assert.match(firstUser.writtenData[1], /test_event/);
+  assert.equal(secondUser.writtenData.length, 1);
+  firstUser.close();
+  secondUser.close();
 });
 
 test('createLog updates existing date rather than duplicating', async () => {

@@ -53,7 +53,13 @@ export default function CommandPalette() {
   if (!isCommandPaletteOpen) return null;
 
   const items = [
-    { id: 'dash', label: 'Go to Dashboard', category: 'Navigation', icon: LayoutDashboard, action: () => navigate('/dashboard') },
+    { id: 'dash', label: 'Overview Dashboard', category: 'Navigation', icon: LayoutDashboard, action: () => navigate('/dashboard') },
+    { id: 'study', label: 'Study & Academics Tracker', category: 'Domain Tracker', icon: CalendarDays, action: () => navigate('/study') },
+    { id: 'coding', label: 'Coding & Software Engineering', category: 'Domain Tracker', icon: Terminal, action: () => navigate('/coding') },
+    { id: 'sleep', label: 'Sleep & Circadian Rhythm', category: 'Domain Tracker', icon: Zap, action: () => navigate('/sleep') },
+    { id: 'expenses', label: 'Expense & Capital Flow', category: 'Domain Tracker', icon: PlusCircle, action: () => navigate('/expenses') },
+    { id: 'screen-time', label: 'Screen Time & Digital Discipline', category: 'Domain Tracker', icon: BarChart3, action: () => navigate('/screen-time') },
+    { id: 'fitness', label: 'Fitness, Movement & Hydration', category: 'Domain Tracker', icon: Zap, action: () => navigate('/fitness') },
     { id: 'log', label: 'Log Today’s Telemetry (Check-In)', category: 'Quick Action', icon: PlusCircle, action: () => setIsQuickLogOpen(true) },
     { id: 'daily-log', label: 'Open Daily Log Console', category: 'Navigation', icon: CalendarCheck2, action: () => navigate('/daily-log') },
     { id: 'plan', label: 'Time-Blocked Radar Schedule', category: 'Quick Action', icon: CalendarDays, action: () => navigate('/daily-plan') },
@@ -88,7 +94,7 @@ export default function CommandPalette() {
         onClick={() => setIsCommandPaletteOpen(false)}
       />
 
-      <div className="relative w-full max-w-xl glass-panel bg-surface-elevated/95 border border-primary/50 rounded-2xl shadow-[0_0_50px_rgba(0,229,255,0.25)] overflow-hidden animate-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-card border border-border bg-surface animate-in zoom-in-95 duration-150">
         {/* Corner HUD Brackets */}
         <span className="absolute -top-[1px] -left-[1px] h-3 w-3 border-t-2 border-l-2 border-primary" />
         <span className="absolute -top-[1px] -right-[1px] h-3 w-3 border-t-2 border-r-2 border-primary" />

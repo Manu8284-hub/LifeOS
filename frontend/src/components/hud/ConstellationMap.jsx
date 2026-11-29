@@ -1,14 +1,15 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Sparkles, List, Compass, Star } from 'lucide-react';
 import { usePerformance } from '../../context/PerformanceContext';
+import { getThemeColor } from '../../utils/themeColors';
 
-const CATEGORY_COLORS = {
-  Career: '#00E5FF',
-  Study: '#8B5CFF',
-  Health: '#3DFFA2',
-  Fitness: '#FFB347',
-  Habits: '#FF3DCB',
-  Finance: '#FFD700',
+const CATEGORY_COLOR_TOKENS = {
+  Career: '--accent',
+  Study: '--domain-study',
+  Health: '--domain-fitness',
+  Fitness: '--domain-fitness',
+  Habits: '--accent',
+  Finance: '--muted',
 };
 
 /**
@@ -41,7 +42,7 @@ export default function ConstellationMap({
         id: goal.id || goal._id || `star-${idx}`,
         title: goal.title,
         category: goal.category || 'Career',
-        color: CATEGORY_COLORS[goal.category] || '#00E5FF',
+        color: getThemeColor(CATEGORY_COLOR_TOKENS[goal.category] || '--accent'),
         progress: goal.target ? Math.min(100, Math.round((goal.currentProgress / goal.target) * 100)) : 50,
         status: goal.status,
         x: 260 + Math.cos(angle) * radius,
@@ -67,7 +68,8 @@ export default function ConstellationMap({
 
       // ─── 1. Background Nebula Star Dust ───
       if (!performanceMode) {
-        ctx.fillStyle = 'rgba(0, 229, 255, 0.15)';
+        ctx.fillStyle = getThemeColor('--accent');
+        ctx.globalAlpha = 0.15;
         for (let i = 0; i < 40; i++) {
           const nx = (i * 73) % canvas.width;
           const ny = (i * 97) % canvas.height;
@@ -92,12 +94,11 @@ export default function ConstellationMap({
             ctx.beginPath();
             ctx.moveTo(s1.x, s1.y);
             ctx.lineTo(s2.x, s2.y);
-            ctx.strokeStyle = isSameCat ? s1.color : 'rgba(120, 200, 255, 0.12)';
+            ctx.strokeStyle = isSameCat ? s1.color : getThemeColor('--border');
             ctx.lineWidth = isSameCat ? 1.5 : 0.8;
             ctx.globalAlpha = isSameCat ? 0.45 : 0.2;
             if (!performanceMode && isSameCat) {
-              ctx.shadowBlur = 8;
-              ctx.shadowColor = s1.color;
+              ctx.shadowBlur = 0;
             } else {
               ctx.shadowBlur = 0;
             }
@@ -123,17 +124,16 @@ export default function ConstellationMap({
         // Star Core Node
         ctx.beginPath();
         ctx.arc(star.x, star.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = isCompleted ? '#FFFFFF' : star.color;
+        ctx.fillStyle = isCompleted ? getThemeColor('--text') : star.color;
         ctx.globalAlpha = 1;
         if (!performanceMode) {
-          ctx.shadowBlur = isCompleted ? 18 : 10;
-          ctx.shadowColor = star.color;
+          ctx.shadowBlur = 0;
         }
         ctx.fill();
 
         // Title Label under Star
-        ctx.fillStyle = isHovered ? '#FFFFFF' : '#A0B2CD';
-        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = isHovered ? getThemeColor('--text') : getThemeColor('--muted');
+        ctx.font = '11px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.shadowBlur = 0;
         ctx.fillText(star.title.slice(0, 16), star.x, star.y + radius + 14);
@@ -209,7 +209,7 @@ export default function ConstellationMap({
       </div>
 
       {/* Interactive Canvas Star Map */}
-      <div className="relative flex items-center justify-center p-4 min-h-[380px] bg-gradient-to-b from-transparent via-[#00E5FF]/[0.02] to-transparent">
+      <div className="relative flex items-center justify-center p-4 min-h-[380px] bg-gradient-to-b from-transparent via-primary/[0.02] to-transparent">
         <canvas
           ref={canvasRef}
           width={520}
@@ -223,7 +223,7 @@ export default function ConstellationMap({
         {/* Hover Inspector Tooltip */}
         {hoveredStar && (
           <div
-            className="absolute z-20 pointer-events-none p-3 rounded-xl glass-panel border border-primary/50 shadow-[0_0_20px_rgba(0,229,255,0.3)] text-xs font-mono animate-in fade-in zoom-in-95 duration-150"
+            className="absolute z-20 pointer-events-none p-3 rounded-xl glass-panel text-xs animate-in fade-in zoom-in-95 duration-150"
             style={{
               left: Math.min(hoveredStar.x + 10, 360),
               top: Math.max(hoveredStar.y - 60, 20),

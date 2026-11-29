@@ -1,252 +1,175 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { Sparkles, Compass, AlertTriangle, ArrowRight, Zap } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Zap } from 'lucide-react';
 import { usePerformance } from '../../context/PerformanceContext';
+import { getThemeColor } from '../../utils/themeColors';
 
-const TIMEFRAMES = [
-  { label: '1 Month', months: 1, multiplier: 1 },
-  { label: '3 Months', months: 3, multiplier: 1.15 },
-  { label: '6 Months', months: 6, multiplier: 1.35 },
-  { label: '1 Year', months: 12, multiplier: 1.7 },
-  { label: '3 Years', months: 36, multiplier: 2.3 },
-  { label: '5 Years', months: 60, multiplier: 3.1 },
-];
+const scoreToY = (score) => 224 - Math.min(100, Math.max(0, score)) * 1.8;
 
-/**
- * TimeTunnel — Flagship 3D Branching Timeline Scene.
- * Displays two diverging timelines ("Current Trajectory" vs "Optimized Trajectory").
- * Features warp-speed hyperspace transition, interactive scrubbable slider (1m to 5y),
- * interactive milestone nodes, and a lightweight 2D SVG fallback.
- */
 export default function TimeTunnel({
-  baseScore = 78,
-  targetScore = 91,
-  onMilestoneSelect,
+  baseScore,
+  projectedScore,
+  horizonLabel = '90 days',
   isWarping = false,
 }) {
   const canvasRef = useRef(null);
   const { performanceMode } = usePerformance();
-  const isReducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-  const [timeIndex, setTimeIndex] = useState(1); // default 3 Months
-  const [hoveredNode, setHoveredNode] = useState(null);
-
-  const selectedHorizon = TIMEFRAMES[timeIndex];
-
-  // Calculate dynamic projected scores based on time horizon
-  const projectedCurrent = Math.max(48, Math.round(baseScore - (selectedHorizon.multiplier * 3.5)));
-  const projectedOptimized = Math.min(99, Math.round(baseScore + ((targetScore - baseScore) * (selectedHorizon.multiplier / 2))));
+  const [isReducedMotion, setIsReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,
+  );
+  const canRenderProjection = Number.isFinite(baseScore) && Number.isFinite(projectedScore);
+  const useStaticChart = performanceMode || isReducedMotion;
 
   useEffect(() => {
-    if (performanceMode || isReducedMotion || !canvasRef.current) return;
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!query) return undefined;
+    const updatePreference = (event) => setIsReducedMotion(event.matches);
+    query.addEventListener?.('change', updatePreference);
+    return () => query.removeEventListener?.('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (useStaticChart || !canRenderProjection || !canvasRef.current) return undefined;
 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
-    let rafId = null;
-    let time = 0;
+    if (!ctx) return undefined;
 
-    const width = (canvas.width = 640);
-    const height = (canvas.height = 360);
-    const cx = width / 2;
-    const cy = height / 2;
-
-    // Warp speed hyperspace stars
-    const stars = Array.from({ length: isWarping ? 160 : 70 }, () => ({
+    const width = (canvas.width = 700);
+    const height = (canvas.height = 280);
+    const currentY = scoreToY(baseScore);
+    const projectedY = scoreToY(projectedScore);
+    const accent = getThemeColor('--accent');
+    const muted = getThemeColor('--muted');
+    const text = getThemeColor('--text');
+    const stars = Array.from({ length: isWarping ? 120 : 48 }, () => ({
       x: (Math.random() - 0.5) * width,
       y: (Math.random() - 0.5) * height,
       z: Math.random() * width,
-      pz: Math.random() * width,
+      previousZ: Math.random() * width,
     }));
+    let frameId;
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
-      time += isWarping ? 0.08 : 0.02;
-
-      // ─── 1. Hyperspace Starfield / Warp Effect ───
-      const warpSpeed = isWarping ? 32 : 2.5;
       stars.forEach((star) => {
-        star.z -= warpSpeed;
+        star.z -= isWarping ? 24 : 1.5;
         if (star.z <= 0) {
           star.z = width;
-          star.pz = width;
+          star.previousZ = width;
           star.x = (Math.random() - 0.5) * width;
           star.y = (Math.random() - 0.5) * height;
         }
-
-        const k = 220 / star.z;
-        const px = star.x * k + cx;
-        const py = star.y * k + cy;
-
-        const pk = 220 / star.pz;
-        const ppx = star.x * pk + cx;
-        const ppy = star.y * pk + cy;
-        star.pz = star.z;
-
-        if (px >= 0 && px <= width && py >= 0 && py <= height) {
-          ctx.beginPath();
-          ctx.moveTo(ppx, ppy);
-          ctx.lineTo(px, py);
-          ctx.strokeStyle = isWarping ? '#00E5FF' : 'rgba(120, 200, 255, 0.4)';
-          ctx.lineWidth = isWarping ? 2.5 : 1;
-          ctx.stroke();
-        }
+        const scale = 200 / star.z;
+        const previousScale = 200 / star.previousZ;
+        const x = star.x * scale + width / 2;
+        const y = star.y * scale + height / 2;
+        ctx.beginPath();
+        ctx.moveTo(star.x * previousScale + width / 2, star.y * previousScale + height / 2);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.45;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        star.previousZ = star.z;
       });
 
-      if (!isWarping) {
-        // ─── 2. Branching Timeline Paths ───
-        const originX = 80;
-        const originY = cy;
+      ctx.beginPath();
+      ctx.moveTo(52, currentY);
+      ctx.lineTo(648, currentY);
+      ctx.strokeStyle = muted;
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
-        // Path A: "If I continue" (dimmer red-violet, declining trajectory)
-        ctx.beginPath();
-        ctx.moveTo(originX, originY);
-        ctx.bezierCurveTo(originX + 160, originY + 20, width - 160, originY + 90, width - 60, originY + 100);
-        ctx.strokeStyle = '#FF4D6D';
-        ctx.lineWidth = 3;
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = 'rgba(255, 77, 109, 0.7)';
-        ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(52, currentY);
+      ctx.bezierCurveTo(240, currentY, 440, projectedY, 648, projectedY);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
 
-        // Path B: "If I change" (bright hologram cyan-mint, ascending trajectory)
-        ctx.beginPath();
-        ctx.moveTo(originX, originY);
-        ctx.bezierCurveTo(originX + 160, originY - 20, width - 160, originY - 90, width - 60, originY - 100);
-        ctx.strokeStyle = '#00E5FF';
-        ctx.lineWidth = 3.5;
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = 'rgba(0, 229, 255, 0.8)';
-        ctx.stroke();
-
-        // ─── 3. Origin Node ───
-        ctx.beginPath();
-        ctx.arc(originX, originY, 6, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = '#00E5FF';
-        ctx.fill();
-
-        // Origin Label
-        ctx.fillStyle = '#A0B2CD';
-        ctx.font = '10px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.shadowBlur = 0;
-        ctx.fillText('PRESENT', originX, originY + 20);
-
-        // ─── 4. End Horizon Nodes ───
-        // Optimized End
-        ctx.beginPath();
-        ctx.arc(width - 60, originY - 100, 8, 0, Math.PI * 2);
-        ctx.fillStyle = '#3DFFA2';
-        ctx.shadowBlur = 20;
-        ctx.shadowColor = '#3DFFA2';
-        ctx.fill();
-        ctx.fillText(`OPTIMIZED: ${projectedOptimized} PTS`, width - 60, originY - 116);
-
-        // Current End
-        ctx.beginPath();
-        ctx.arc(width - 60, originY + 100, 8, 0, Math.PI * 2);
-        ctx.fillStyle = '#FF4D6D';
-        ctx.shadowBlur = 16;
-        ctx.shadowColor = '#FF4D6D';
-        ctx.fill();
-        ctx.fillText(`CURRENT: ${projectedCurrent} PTS`, width - 60, originY + 124);
-      }
-
-      rafId = requestAnimationFrame(render);
+      ctx.fillStyle = text;
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`TODAY ${baseScore}`, 52, Math.max(18, currentY - 12));
+      ctx.textAlign = 'right';
+      ctx.fillText(`${horizonLabel.toUpperCase()} ${projectedScore}`, 648, Math.max(18, projectedY - 12));
+      frameId = requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(render);
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [performanceMode, isReducedMotion, isWarping, timeIndex, projectedCurrent, projectedOptimized]);
+    frameId = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(frameId);
+  }, [baseScore, projectedScore, horizonLabel, isWarping, useStaticChart, canRenderProjection]);
 
   return (
-    <div className="relative w-full rounded-2xl glass-panel border border-primary/40 overflow-hidden select-none">
-      {/* ─── Top Telemetry Header ─── */}
-      <div className="flex items-center justify-between p-4 border-b border-border/70 bg-surface-elevated/40 backdrop-blur-md">
-        <div className="flex items-center gap-2">
-          <Zap className="h-4 w-4 text-primary animate-pulse" />
-          <span className="font-hud text-xs font-bold uppercase tracking-wider text-text">
-            Chrono-Branching Time Tunnel
-          </span>
-          <span className="font-mono text-[9px] text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
-            HORIZON: {selectedHorizon.label.toUpperCase()}
-          </span>
+    <section className="h-[360px] overflow-hidden rounded-card border border-border bg-surface p-4">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <Zap className="h-4 w-4 shrink-0 text-primary" />
+          <h3 className="truncate text-sm font-semibold text-text">Time Tunnel</h3>
         </div>
+        <span className="shrink-0 rounded-control border border-border bg-surface-hover px-2.5 py-1 text-xs text-muted">
+          {horizonLabel}
+        </span>
+      </header>
 
-        {/* Horizon Scrubber Slider */}
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-muted uppercase">Scrub Horizon:</span>
-          <input
-            type="range"
-            min="0"
-            max={TIMEFRAMES.length - 1}
-            step="1"
-            value={timeIndex}
-            onChange={(e) => setTimeIndex(Number(e.target.value))}
-            className="w-28 sm:w-36 accent-primary h-1.5 bg-surface rounded cursor-pointer"
-          />
-        </div>
-      </div>
-
-      {/* ─── 3D Tunnel / Hyperspace Canvas ─── */}
-      <div className="relative flex items-center justify-center p-4 min-h-[360px] bg-[#03050B]">
-        {!performanceMode && !isReducedMotion ? (
-          <canvas
-            ref={canvasRef}
-            width={640}
-            height={360}
-            className="w-full max-w-[640px] h-[360px]"
-          />
+      <div className="mt-3 flex h-[276px] items-center justify-center">
+        {canRenderProjection ? (
+          useStaticChart ? (
+            <svg
+              viewBox="0 0 700 260"
+              role="img"
+              aria-label={`Current Life Score ${baseScore}; ${horizonLabel} projection ${projectedScore}`}
+              className="h-full w-full"
+              preserveAspectRatio="none"
+            >
+              <line x1="52" y1="40" x2="648" y2="40" stroke="var(--border)" />
+              <line x1="52" y1="130" x2="648" y2="130" stroke="var(--border)" />
+              <line x1="52" y1="220" x2="648" y2="220" stroke="var(--border)" />
+              <path
+                d={`M 52 ${scoreToY(baseScore)} L 648 ${scoreToY(baseScore)}`}
+                fill="none"
+                stroke="var(--muted)"
+                strokeWidth="3"
+              />
+              <path
+                d={`M 52 ${scoreToY(baseScore)} C 240 ${scoreToY(baseScore)}, 440 ${scoreToY(projectedScore)}, 648 ${scoreToY(projectedScore)}`}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="4"
+              />
+              <circle cx="648" cy={scoreToY(projectedScore)} r="6" fill="var(--accent)" />
+              <text x="52" y="250" fill="var(--muted)" fontSize="12">Today · {baseScore}</text>
+              <text x="648" y="250" fill="var(--accent)" fontSize="12" textAnchor="end">
+                {horizonLabel} · {projectedScore}
+              </text>
+            </svg>
+          ) : (
+            <canvas
+              ref={canvasRef}
+              width={700}
+              height={280}
+              aria-label={`Animated Life Score trajectory: ${baseScore} today to ${projectedScore} in ${horizonLabel}`}
+              role="img"
+              className="h-full w-full"
+            />
+          )
         ) : (
-          /* SVG Lightweight 2D Branching Fallback */
-          <div className="w-full max-w-lg py-8 px-4 flex flex-col gap-6">
-            <div className="flex justify-between items-center text-xs font-mono">
-              <span className="text-muted">PRESENT ({baseScore} pts)</span>
-              <span className="text-primary font-bold">TIMEFRAME: {selectedHorizon.label}</span>
-            </div>
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-good/10 border border-good/40 flex justify-between items-center">
-                <span className="font-hud text-sm font-bold text-good">OPTIMIZED HABITS</span>
-                <span className="font-hud text-2xl font-black text-good">{projectedOptimized} PTS</span>
-              </div>
-              <div className="p-4 rounded-xl bg-danger/10 border border-danger/40 flex justify-between items-center">
-                <span className="font-hud text-sm font-bold text-danger">STATUS QUO TRAJECTORY</span>
-                <span className="font-hud text-2xl font-black text-danger">{projectedCurrent} PTS</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Warp Speed Overlay Text */}
-        {isWarping && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm z-30">
-            <span className="font-hud text-xl sm:text-2xl font-black text-primary tracking-widest animate-pulse">
-              WARPING TEMPORAL VECTORS...
-            </span>
-            <span className="font-mono text-xs text-muted mt-2">
-              PROJECTING {selectedHorizon.label.toUpperCase()} TRAJECTORY
-            </span>
-          </div>
+          <p className="max-w-xs text-center text-sm text-muted">
+            Run a simulation to see your projected trajectory.
+          </p>
         )}
       </div>
 
-      {/* ─── Horizon Selector Chips ─── */}
-      <div className="flex flex-wrap items-center justify-center gap-2 p-3 border-t border-border/60 bg-surface/30">
-        {TIMEFRAMES.map((item, idx) => (
-          <button
-            key={item.label}
-            onClick={() => setTimeIndex(idx)}
-            className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
-              timeIndex === idx
-                ? 'bg-primary text-black shadow-[0_0_12px_#00E5FF]'
-                : 'text-muted hover:text-text bg-surface/50 border border-border/50'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="flex items-center justify-center gap-5 text-xs text-muted">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-0.5 w-4 bg-muted" />
+          Today&apos;s score
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="h-0.5 w-4 bg-primary" />
+          Projection
+        </span>
       </div>
-    </div>
+    </section>
   );
 }

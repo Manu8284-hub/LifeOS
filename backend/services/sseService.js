@@ -9,14 +9,15 @@ export const registerClient = (req, res) => {
   }
 
   res.write(`data: ${JSON.stringify({ type: 'connected', time: Date.now() })}\n\n`);
-  clients.add(res);
+  const client = { res, userId: req.user?.id };
+  clients.add(client);
 
   const heartbeat = setInterval(() => {
     try {
       res.write(': heartbeat\n\n');
     } catch (_) {
       clearInterval(heartbeat);
-      clients.delete(res);
+      clients.delete(client);
     }
   }, 25000);
   if (typeof heartbeat.unref === 'function') {
@@ -25,15 +26,16 @@ export const registerClient = (req, res) => {
 
   req.on('close', () => {
     clearInterval(heartbeat);
-    clients.delete(res);
+    clients.delete(client);
   });
 };
 
 export const broadcastEvent = (type, payload) => {
   const data = JSON.stringify({ type, payload, timestamp: Date.now() });
   for (const client of clients) {
+    if (!payload?.userId || String(payload.userId) !== String(client.userId)) continue;
     try {
-      client.write(`data: ${data}\n\n`);
+      client.res.write(`data: ${data}\n\n`);
     } catch (_) {
       clients.delete(client);
     }

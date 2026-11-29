@@ -23,6 +23,7 @@ import LifeOrb from '../components/hud/LifeOrb';
 import ScrambleText from '../components/hud/ScrambleText';
 import { useAuth } from '../context/AuthContext';
 import { useLifeOS } from '../context/LifeOSContext';
+import { useSound } from '../context/SoundContext';
 import { fetchLogs, createLog, getPastDateStr, getLocalLogs } from '../api/client';
 import { calculateLifeScoreBreakdown } from '../utils/scoring';
 import { dailyLogsToCsv, downloadCsv } from '../utils/csv';
@@ -39,6 +40,7 @@ const moods = [
 export default function DailyLogPage() {
   const { user } = useAuth();
   const { addToast, addXp, incrementStreak, streak, notifyTelemetrySaved } = useLifeOS();
+  const { play } = useSound();
 
   const [date, setDate] = useState(() => getPastDateStr(0));
   const [logsList, setLogsList] = useState(() => getLocalLogs());
@@ -163,6 +165,11 @@ export default function DailyLogPage() {
 
       const res = await createLog(payload);
       const isUpdate = isExistingEntry;
+
+      play?.('chime');
+      try {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      } catch (_) {}
 
       addToast(
         isUpdate
@@ -458,7 +465,10 @@ export default function DailyLogPage() {
                   <button
                     key={m.val}
                     type="button"
-                    onClick={() => setForm({ ...form, mood: m.val })}
+                    onClick={() => {
+                      play?.('tick');
+                      setForm({ ...form, mood: m.val });
+                    }}
                     className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
                       form.mood === m.val
                         ? 'border-primary bg-primary/20 scale-105 shadow-[0_0_15px_rgba(0,229,255,0.4)]'

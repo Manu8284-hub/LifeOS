@@ -18,22 +18,22 @@ export default function LevelUpModal() {
     >
       <div className="py-4 flex flex-col items-center">
         <div className="relative mb-5">
-          <div className="h-24 w-24 rounded-full bg-gradient-to-tr from-primary via-purple-500 to-secondary p-1 shadow-glow animate-pulse">
+          <div className="h-24 w-24 rounded-full border border-primary bg-surface p-1">
             <div className="h-full w-full rounded-full bg-surface-elevated flex items-center justify-center">
-              <Trophy className="h-12 w-12 text-warm" />
+              <Trophy className="h-12 w-12 text-primary" />
             </div>
           </div>
-          <Sparkles className="absolute -top-1 -right-1 h-7 w-7 text-secondary animate-bounce" />
+          <Sparkles className="absolute -top-1 -right-1 h-7 w-7 text-primary" />
         </div>
 
-        <span className="text-xs font-mono uppercase tracking-widest text-primary font-bold">
-          Level Ascended!
+        <span className="text-xs font-semibold text-primary">
+          Level up
         </span>
         <h3 className="text-3xl font-extrabold font-heading text-text mt-1">
           Level {levelUpModal.newLevel}
         </h3>
         <p className="text-xs text-muted mt-2 max-w-xs leading-relaxed">
-          Your daily discipline and consistency just paid off. You have crossed the XP threshold into higher cognitive stamina!
+          Your daily consistency earned enough experience to reach the next level.
         </p>
 
         <div className="mt-6 w-full">
@@ -42,7 +42,7 @@ export default function LevelUpModal() {
             className="w-full"
             onClick={() => setLevelUpModal(null)}
           >
-            Claim & Continue
+            Continue
           </Button>
         </div>
       </div>

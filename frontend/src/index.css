@@ -5,10 +5,6 @@
 @tailwind utilities;
 
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
-
   html {
     color-scheme: dark;
   }
@@ -16,4 +12,16 @@
   html.light {
     color-scheme: light;
   }
+}
+
+.uppercase {
+  text-transform: none !important;
+}
+
+[class*='tracking-'] {
+  letter-spacing: normal !important;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }

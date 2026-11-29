@@ -54,6 +54,7 @@ services:
       MONGODB_URI: mongodb://mongo:27017/lifeos-ai
       PORT: 5000
       JWT_SECRET: ${JWT_SECRET:-48unEpiKih16XQsrMIACaCO0lApzbOVJxjAuYjUVt6A}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       ML_SERVICE_URL: http://ml-service:8000
     networks:
       - lifeos-network
@@ -70,6 +71,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: http://localhost:5000/api
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     container_name: lifeos-frontend
     restart: unless-stopped
     depends_on:

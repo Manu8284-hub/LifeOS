@@ -159,7 +159,7 @@ export default function QuickLogModal() {
                 onClick={() => setMood(m.val)}
                 className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all ${
                   mood === m.val
-                    ? 'border-primary bg-primary/20 scale-105 shadow-glow-primary'
+                    ? 'border-primary bg-primary/20 scale-105'
                     : 'border-border bg-surface text-muted hover:border-border-strong'
                 }`}
               >

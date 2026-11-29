@@ -2,28 +2,33 @@ import React from 'react';
 
 export default function Card({
   children,
+  as: Element = 'div',
   className = '',
   interactive = false,
-  glow = false,
-  glowColor = 'primary',
+  glow: _glow = false,
+  glowColor: _glowColor = 'primary',
   onClick,
   ...props
 }) {
-  const glowClasses = {
-    primary: 'hover:shadow-[0_0_35px_-5px_rgba(124,108,255,0.25)] hover:border-primary/40',
-    secondary: 'hover:shadow-[0_0_35px_-5px_rgba(45,226,196,0.22)] hover:border-secondary/40',
-    warm: 'hover:shadow-[0_0_35px_-5px_rgba(255,184,107,0.22)] hover:border-warm/40',
-  };
+  const hasPaddingClass = /\b(?:p|px|py|pt|pb|pl|pr|ps|pe)-/.test(className);
 
   return (
-    <div
+    <Element
       onClick={onClick}
-      className={`glass-panel rounded-2xl p-5 ${
-        interactive ? 'glass-panel-interactive cursor-pointer' : ''
-      } ${glow ? glowClasses[glowColor] || glowClasses.primary : ''} ${className}`}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onClick(event);
+        }
+      } : undefined}
+      className={`rounded-card border border-border bg-surface ${hasPaddingClass ? '' : 'p-5'} ${
+        interactive ? 'cursor-pointer transition-colors hover:bg-surface-hover' : ''
+      } ${className}`}
       {...props}
     >
       {children}
-    </div>
+    </Element>
   );
 }

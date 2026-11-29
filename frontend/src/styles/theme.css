@@ -1,187 +1,170 @@
 :root {
-  /* Dark Mode: "Holographic Life Cockpit" (Default) */
-  --bg: #03050B;
-  --bg-gradient: radial-gradient(circle at 20% 15%, rgba(0, 229, 255, 0.07) 0%, transparent 45%),
-                 radial-gradient(circle at 80% 20%, rgba(139, 92, 255, 0.08) 0%, transparent 45%),
-                 radial-gradient(circle at 50% 85%, rgba(255, 61, 203, 0.05) 0%, transparent 50%),
-                 #03050B;
-  --surface: rgba(10, 20, 40, 0.55);
-  --surface-hover: rgba(14, 28, 56, 0.72);
-  --surface-elevated: rgba(12, 24, 48, 0.88);
-  --border: rgba(120, 200, 255, 0.18);
-  --border-strong: rgba(0, 229, 255, 0.45);
-  --text: #E6F1FF;
-  --muted: #7F93B2;
-  --glass-blur: blur(16px);
-  --ring-track: rgba(120, 200, 255, 0.08);
-
-  /* Cockpit Accents */
-  --primary: #00E5FF;
-  --secondary: #8B5CFF;
-  --accent: #FF3DCB;
-  --warm: #FFB347;
-  --good: #3DFFA2;
-  --danger: #FF4D6D;
+  color-scheme: dark;
+  --bg: #0B0D12;
+  --bg-rgb: 11 13 18;
+  --surface: #141821;
+  --surface-rgb: 20 24 33;
+  --surface-hover: #1E2535;
+  --surface-hover-rgb: 30 37 53;
+  --surface-elevated: #1E2535;
+  --surface-elevated-rgb: 30 37 53;
+  --border: #232938;
+  --border-rgb: 35 41 56;
+  --border-strong: #5EEAD4;
+  --border-strong-rgb: 94 234 212;
+  --text: #E8ECF4;
+  --text-rgb: 232 236 244;
+  --muted: #9AA4B8;
+  --muted-rgb: 154 164 184;
+  --accent: #5EEAD4;
+  --accent-rgb: 94 234 212;
+  --accent-contrast: #06201C;
+  --accent-hover: #7BF0DE;
+  --warning: #C4A66A;
+  --warning-rgb: 196 166 106;
+  --domain-study: #A78BFA;
+  --domain-study-rgb: 167 139 250;
+  --domain-coding: #F5B454;
+  --domain-coding-rgb: 245 180 84;
+  --domain-sleep: #FB7185;
+  --domain-sleep-rgb: 251 113 133;
+  --domain-screen: #7DD3FC;
+  --domain-screen-rgb: 125 211 252;
+  --domain-fitness: #86EFAC;
+  --domain-fitness-rgb: 134 239 172;
+  --ring-track: #232938;
+  --primary: var(--accent);
+  --primary-rgb: var(--accent-rgb);
+  --primary-hover: var(--accent-hover);
+  --secondary: var(--muted);
+  --secondary-rgb: var(--muted-rgb);
+  --good: var(--accent);
+  --good-rgb: var(--accent-rgb);
+  --danger: #9AA4B8;
+  --danger-rgb: 154 164 184;
+  --warm: var(--muted);
+  --warm-rgb: var(--muted-rgb);
+  --glass-blur: none;
 }
 
 .light {
-  /* "Daylight Hologram" Variant */
-  --bg: #F0F5FA;
-  --bg-gradient: radial-gradient(circle at 20% 15%, rgba(0, 180, 220, 0.08) 0%, transparent 45%),
-                 radial-gradient(circle at 80% 20%, rgba(139, 92, 255, 0.07) 0%, transparent 45%),
-                 #F0F5FA;
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface-hover: rgba(255, 255, 255, 0.92);
+  color-scheme: light;
+  --bg: #F7F8FA;
+  --bg-rgb: 247 248 250;
+  --surface: #FFFFFF;
+  --surface-rgb: 255 255 255;
+  --surface-hover: #F1F4F7;
+  --surface-hover-rgb: 241 244 247;
   --surface-elevated: #FFFFFF;
-  --border: rgba(0, 140, 220, 0.22);
-  --border-strong: rgba(0, 160, 240, 0.5);
-  --text: #0A1428;
-  --muted: #4A607A;
-  --glass-blur: blur(14px);
-  --ring-track: rgba(0, 140, 220, 0.08);
-
-  --primary: #0099B8;
-  --secondary: #7038E0;
-  --accent: #D91A9E;
-  --warm: #D98216;
-  --good: #0E9F6E;
-  --danger: #E02424;
+  --surface-elevated-rgb: 255 255 255;
+  --border: #DCE2E9;
+  --border-rgb: 220 226 233;
+  --border-strong: #0F766E;
+  --border-strong-rgb: 15 118 110;
+  --text: #171B24;
+  --text-rgb: 23 27 36;
+  --muted: #596579;
+  --muted-rgb: 89 101 121;
+  --accent: #0F766E;
+  --accent-rgb: 15 118 110;
+  --accent-contrast: #FFFFFF;
+  --accent-hover: #115E59;
+  --warning: #856A36;
+  --warning-rgb: 133 106 54;
+  --secondary: var(--muted);
+  --secondary-rgb: var(--muted-rgb);
+  --ring-track: #DCE2E9;
+  --primary: var(--accent);
+  --primary-rgb: var(--accent-rgb);
+  --primary-hover: var(--accent-hover);
+  --good: var(--accent);
+  --good-rgb: var(--accent-rgb);
+  --danger: #596579;
+  --danger-rgb: 89 101 121;
+  --warm: var(--muted);
+  --warm-rgb: var(--muted-rgb);
 }
 
-/* Base Body Styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
 body {
-  background: var(--bg);
-  background-image: var(--bg-gradient);
-  background-attachment: fixed;
-  color: var(--text);
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Hologram Cockpit Glass Panel */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
 .glass-panel {
   background: var(--surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(120, 200, 255, 0.12);
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  box-shadow: none;
 }
 
 .glass-panel:hover {
-  border-color: var(--border-strong);
-  box-shadow: 0 12px 36px -4px rgba(0, 229, 255, 0.12), inset 0 1px 0 0 rgba(120, 200, 255, 0.2);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
 .glass-panel-interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 40px -4px rgba(0, 229, 255, 0.18), inset 0 1px 0 0 rgba(120, 200, 255, 0.25);
+  transform: none;
+  box-shadow: none;
 }
 
-/* HUD Corner Brackets (Decorators) */
-.hud-corner {
-  position: relative;
+.hud-scanlines {
+  display: none;
 }
-.hud-corner::before,
-.hud-corner::after {
-  content: '';
-  position: absolute;
+
+::-webkit-scrollbar {
   width: 8px;
   height: 8px;
-  border-color: var(--primary);
-  opacity: 0.6;
-  pointer-events: none;
-  transition: opacity 0.2s ease, border-color 0.2s ease, width 0.2s ease, height 0.2s ease;
-}
-.hud-corner::before {
-  top: -1px;
-  left: -1px;
-  border-top: 2px solid var(--primary);
-  border-left: 2px solid var(--primary);
-}
-.hud-corner::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 2px solid var(--primary);
-  border-right: 2px solid var(--primary);
-}
-.hud-corner:hover::before,
-.hud-corner:hover::after {
-  opacity: 1;
-  width: 12px;
-  height: 12px;
-  border-color: #00E5FF;
 }
 
-/* Hologram Glowing Text */
-.text-glow-cyan {
-  text-shadow: 0 0 12px rgba(0, 229, 255, 0.6), 0 0 24px rgba(0, 229, 255, 0.3);
-}
-.text-glow-violet {
-  text-shadow: 0 0 12px rgba(139, 92, 255, 0.6), 0 0 24px rgba(139, 92, 255, 0.3);
-}
-.text-glow-magenta {
-  text-shadow: 0 0 12px rgba(255, 61, 203, 0.6), 0 0 24px rgba(255, 61, 203, 0.3);
-}
-
-/* Subtle CRT Scanlines Overlay */
-.hud-scanlines {
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%,
-    rgba(0, 0, 0, 0.25) 50%
-  );
-  background-size: 100% 3px;
-  pointer-events: none;
-}
-
-/* Subtle Tech Grid Background */
-.hud-grid-bg {
-  background-size: 36px 36px;
-  background-image: 
-    linear-gradient(to right, rgba(120, 200, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(120, 200, 255, 0.04) 1px, transparent 1px);
-}
-.light .hud-grid-bg {
-  background-image: 
-    linear-gradient(to right, rgba(0, 140, 220, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 140, 220, 0.04) 1px, transparent 1px);
-}
-
-/* Sleek Cyberpunk Scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
 ::-webkit-scrollbar-track {
-  background: rgba(3, 5, 11, 0.8);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 229, 255, 0.3);
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 229, 255, 0.65);
+  background: var(--bg);
 }
 
-/* Circular-reveal theme transition */
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-/* Accessibility: Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .hud-scanlines {
-    display: none !important;
+    transition-duration: 0.01ms !important;
   }
 }

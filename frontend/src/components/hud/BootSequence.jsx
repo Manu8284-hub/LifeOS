@@ -62,9 +62,9 @@ export default function BootSequence({ onComplete }) {
       role="dialog"
       aria-modal="true"
       aria-label="System Boot Sequence"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#03050B]/95 backdrop-blur-2xl p-6 select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-6 select-none animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-lg p-7 rounded-2xl glass-panel border border-primary/30 shadow-[0_0_50px_rgba(0,229,255,0.2)]">
+      <div className="relative w-full max-w-lg p-7 rounded-2xl glass-panel">
         {/* Corner HUD Brackets */}
         <span className="absolute -top-[1px] -left-[1px] h-4 w-4 border-t-2 border-l-2 border-primary" />
         <span className="absolute -top-[1px] -right-[1px] h-4 w-4 border-t-2 border-r-2 border-primary" />

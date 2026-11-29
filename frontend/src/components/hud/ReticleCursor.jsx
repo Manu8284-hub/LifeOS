@@ -77,7 +77,7 @@ export default function ReticleCursor() {
       {/* Center crosshair dot */}
       <div
         className={`h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-150 ${
-          isHovered ? 'bg-accent scale-150 shadow-[0_0_8px_#FF3DCB]' : 'bg-primary shadow-[0_0_6px_#00E5FF]'
+          isHovered ? 'bg-accent scale-150' : 'bg-primary'
         }`}
       />
 
@@ -85,7 +85,7 @@ export default function ReticleCursor() {
       <div
         className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border transition-all duration-200 ${
           isHovered
-            ? 'h-9 w-9 border-accent/60 scale-110 shadow-[0_0_12px_rgba(255,61,203,0.4)]'
+            ? 'h-9 w-9 scale-110 border-primary/60'
             : 'h-6 w-6 border-primary/40'
         }`}
       />

@@ -1,20 +1,21 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
-import { initRealtimeSync, getLocalLogs, calculateLocalStreak, broadcastTelemetryUpdate } from '../api/client';
+import { getAccountCacheKey, initRealtimeSync, closeRealtimeSync, getLocalLogs, calculateLocalStreak, broadcastTelemetryUpdate } from '../api/client';
+import { useAuth } from './AuthContext';
 
 const LifeOSContext = createContext(null);
 
 export function LifeOSProvider({ children }) {
+  const { user } = useAuth();
   const [xp, setXp] = useState(() => {
-    const saved = localStorage.getItem('lifeos_xp');
-    return saved ? Number(saved) : 1420;
+    const saved = localStorage.getItem(getAccountCacheKey('lifeos_xp'));
+    return saved !== null ? Number(saved) : Number(user?.xp ?? 0);
   });
 
   const [streak, setStreak] = useState(() => {
-    const saved = localStorage.getItem('lifeos_streak');
-    if (saved) return Number(saved);
-    const computed = calculateLocalStreak(getLocalLogs());
-    return Math.max(computed, 5);
+    const saved = localStorage.getItem(getAccountCacheKey('lifeos_streak'));
+    if (saved !== null) return Number(saved);
+    return Number(user?.streak ?? calculateLocalStreak(getLocalLogs()));
   });
 
   const [toasts, setToasts] = useState([]);
@@ -22,7 +23,7 @@ export function LifeOSProvider({ children }) {
   const [isQuickLogOpen, setIsQuickLogOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [secretBadgeUnlocked, setSecretBadgeUnlocked] = useState(() => {
-    return localStorage.getItem('lifeos_secret_egg') === 'true';
+    return localStorage.getItem(getAccountCacheKey('lifeos_secret_egg')) === 'true';
   });
   const [lastTelemetrySync, setLastTelemetrySync] = useState(Date.now());
 
@@ -33,11 +34,11 @@ export function LifeOSProvider({ children }) {
   const levelProgress = Math.round((currentLevelXp / 500) * 100);
 
   useEffect(() => {
-    localStorage.setItem('lifeos_xp', String(xp));
+    localStorage.setItem(getAccountCacheKey('lifeos_xp'), String(xp));
   }, [xp]);
 
   useEffect(() => {
-    localStorage.setItem('lifeos_streak', String(streak));
+    localStorage.setItem(getAccountCacheKey('lifeos_streak'), String(streak));
   }, [streak]);
 
   // Connect SSE on mount & listen to telemetry updates
@@ -56,6 +57,7 @@ export function LifeOSProvider({ children }) {
     window.addEventListener('lifeos:telemetry_updated', handleTelemetrySync);
     return () => {
       window.removeEventListener('lifeos:telemetry_updated', handleTelemetrySync);
+      closeRealtimeSync();
     };
   }, []);
 
@@ -100,7 +102,7 @@ export function LifeOSProvider({ children }) {
       return;
     }
     setSecretBadgeUnlocked(true);
-    localStorage.setItem('lifeos_secret_egg', 'true');
+    localStorage.setItem(getAccountCacheKey('lifeos_secret_egg'), 'true');
     addXp(500, 'Easter Egg: Architect of Reality Unlocked');
     try {
       confetti({

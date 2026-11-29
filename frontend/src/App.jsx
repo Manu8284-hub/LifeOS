@@ -17,6 +17,12 @@ const DailyPlanPage    = lazy(() => import('./pages/DailyPlanPage'));
 const FutureYouPage    = lazy(() => import('./pages/FutureYouPage'));
 const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 const SettingsPage     = lazy(() => import('./pages/SettingsPage'));
+const StudyPage        = lazy(() => import('./pages/StudyPage'));
+const CodingPage       = lazy(() => import('./pages/CodingPage'));
+const SleepPage        = lazy(() => import('./pages/SleepPage'));
+const ExpensesPage     = lazy(() => import('./pages/ExpensesPage'));
+const ScreenTimePage   = lazy(() => import('./pages/ScreenTimePage'));
+const FitnessPage      = lazy(() => import('./pages/FitnessPage'));
 
 // ─── Full-page skeleton for suspense fallback ─────────────────────────────
 function PageLoadingFallback() {
@@ -48,6 +54,12 @@ function AppWithShell() {
         <Routes>
           <Route path="/"               element={<DashboardPage />} />
           <Route path="/dashboard"      element={<DashboardPage />} />
+          <Route path="/study"          element={<StudyPage />} />
+          <Route path="/coding"         element={<CodingPage />} />
+          <Route path="/sleep"          element={<SleepPage />} />
+          <Route path="/expenses"       element={<ExpensesPage />} />
+          <Route path="/screen-time"    element={<ScreenTimePage />} />
+          <Route path="/fitness"        element={<FitnessPage />} />
           <Route path="/daily-log"      element={<DailyLogPage />} />
           <Route path="/analytics"      element={<AnalyticsPage />} />
           <Route path="/goals"          element={<GoalsPage />} />

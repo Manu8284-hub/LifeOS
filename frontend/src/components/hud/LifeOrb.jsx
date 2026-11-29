@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { usePerformance } from '../../context/PerformanceContext';
 import useCountUp from '../../hooks/useCountUp';
+import { getThemeColor } from '../../utils/themeColors';
 
 /**
  * LifeOrb — The Signature Holographic Cockpit 3D Orb.
@@ -33,9 +34,8 @@ export default function LifeOrb({
   const getOrbState = (val) => {
     if (val < 50) {
       return {
-        color: '#FF4D6D', // Glitch Red
-        glow: 'rgba(255, 77, 109, 0.65)',
-        statusText: 'CRITICAL_FATIGUE',
+        color: getThemeColor('--accent'),
+        statusText: 'Needs attention',
         speed: 0.022,
         jitter: 1.8,
         radius: 95,
@@ -43,18 +43,16 @@ export default function LifeOrb({
     }
     if (val < 75) {
       return {
-        color: '#8B5CFF', // Deep Violet
-        glow: 'rgba(139, 92, 255, 0.6)',
-        statusText: 'SUB_OPTIMAL_FLOW',
+        color: getThemeColor('--accent'),
+        statusText: 'Building momentum',
         speed: 0.012,
         jitter: 0.4,
         radius: 105,
       };
     }
     return {
-      color: '#00E5FF', // Pure Hologram Cyan
-      glow: 'rgba(0, 229, 255, 0.75)',
-      statusText: 'OPTIMAL_EQUILIBRIUM',
+      color: getThemeColor('--accent'),
+      statusText: 'On track',
       speed: 0.008,
       jitter: 0,
       radius: 115,
@@ -65,10 +63,10 @@ export default function LifeOrb({
 
   // Satellites orbital data
   const satellites = [
-    { id: 'productivity', label: 'PROD', val: subScores.productivity || 80, color: '#00E5FF', phase: 0 },
-    { id: 'sleep', label: 'REST', val: subScores.sleep || 75, color: '#3DFFA2', phase: Math.PI / 2 },
-    { id: 'wellness', label: 'BODY', val: subScores.wellness || 72, color: '#FFB347', phase: Math.PI },
-    { id: 'mental', label: 'MIND', val: subScores.mental || 85, color: '#8B5CFF', phase: (3 * Math.PI) / 2 },
+    { id: 'productivity', label: 'Focus', val: subScores.productivity || 80, color: getThemeColor('--accent'), phase: 0 },
+    { id: 'sleep', label: 'Sleep', val: subScores.sleep || 75, color: getThemeColor('--domain-sleep'), phase: Math.PI / 2 },
+    { id: 'wellness', label: 'Fitness', val: subScores.wellness || 72, color: getThemeColor('--domain-fitness'), phase: Math.PI },
+    { id: 'mental', label: 'Learning', val: subScores.mental || 85, color: getThemeColor('--domain-study'), phase: (3 * Math.PI) / 2 },
   ];
 
   // Mouse Parallax
@@ -126,8 +124,7 @@ export default function LifeOrb({
       ctx.beginPath();
       ctx.arc(cx + mouseOffset.x * 0.3, cy + mouseOffset.y * 0.3, orbState.radius * 0.72, 0, Math.PI * 2);
       ctx.fillStyle = `${orbState.color}08`;
-      ctx.shadowBlur = 30;
-      ctx.shadowColor = orbState.glow;
+      ctx.shadowBlur = 0;
       ctx.fill();
 
       // Project & draw 3D spherical particles
@@ -155,7 +152,7 @@ export default function LifeOrb({
         ctx.arc(px, py, Math.max(0.8, 1.8 * scale), 0, Math.PI * 2);
         ctx.fillStyle = orbState.color;
         ctx.globalAlpha = alpha;
-        ctx.shadowBlur = z2 > 0 ? 8 : 0;
+        ctx.shadowBlur = 0;
         ctx.shadowColor = orbState.color;
         ctx.fill();
 
@@ -195,7 +192,7 @@ export default function LifeOrb({
         ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = sat.color;
         ctx.globalAlpha = satAlpha;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 0;
         ctx.shadowColor = sat.color;
         ctx.fill();
       });
@@ -235,7 +232,7 @@ export default function LifeOrb({
                 cy="50"
                 r="42"
                 fill="none"
-                stroke="rgba(120, 200, 255, 0.12)"
+                stroke="rgb(var(--text-rgb) / 0.12)"
                 strokeWidth="6"
               />
               <circle
@@ -256,24 +253,21 @@ export default function LifeOrb({
 
         {/* Center Life Score Readout */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-primary/70 font-bold mb-1">
-            // LIFE_SCORE
+          <span className="text-[11px] text-muted font-semibold mb-1">
+          Life score
           </span>
           <span
             className="font-hud text-5xl sm:text-6xl font-black tracking-tight"
             style={{
               color: orbState.color,
-              textShadow: `0 0 25px ${orbState.glow}`,
             }}
           >
             {animatedScore}
           </span>
           <span
-            className="font-mono text-[9px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full mt-1.5 border"
+            className="text-[11px] font-semibold px-2 py-0.5 rounded-full mt-1.5 border border-border bg-surface"
             style={{
-              color: orbState.color,
-              borderColor: `${orbState.color}40`,
-              backgroundColor: `${orbState.color}15`,
+              color: 'var(--accent)',
             }}
           >
             {orbState.statusText}
@@ -291,11 +285,10 @@ export default function LifeOrb({
             onMouseLeave={() => setActiveSatellite(null)}
             className="p-2.5 rounded-xl border glass-panel transition-all duration-200 text-left hover:scale-105 active:scale-95 cursor-pointer"
             style={{
-              borderColor: activeSatellite === sat.id ? sat.color : 'rgba(120, 200, 255, 0.15)',
-              boxShadow: activeSatellite === sat.id ? `0 0 15px -3px ${sat.color}40` : 'none',
+              borderColor: activeSatellite === sat.id ? sat.color : 'var(--border)',
             }}
           >
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold text-muted uppercase">
+            <div className="flex items-center justify-between text-[11px] font-medium text-muted">
               <span>{sat.label}</span>
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: sat.color }} />
             </div>

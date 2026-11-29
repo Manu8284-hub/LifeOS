@@ -6,7 +6,7 @@ import { Target, CheckCircle2, AlertCircle, ArrowUpRight } from 'lucide-react';
 const subScoreMetadata = {
   study: {
     title: 'Study & Academic Mastery',
-    color: '#7C6CFF',
+    color: 'var(--domain-study)',
     description: 'Measures structured learning, DSA practice, and core subject review against your daily target quota.',
     benchmark: '2.5 hrs/day target',
     tips: [
@@ -16,7 +16,7 @@ const subScoreMetadata = {
   },
   coding: {
     title: 'Coding & Engineering Output',
-    color: '#38BDF8',
+    color: 'var(--domain-coding)',
     description: 'Tracks deep coding sessions, Git commits, and tangible project building velocity.',
     benchmark: '3.0 hrs/day target',
     tips: [
@@ -26,7 +26,7 @@ const subScoreMetadata = {
   },
   health: {
     title: 'Physical Health & Vitality',
-    color: '#2DE2C4',
+    color: 'var(--accent)',
     description: 'Synthesizes sleep quality, workout duration, and daily hydration volume.',
     benchmark: '8h sleep • 45m workout • 2.5L water',
     tips: [
@@ -36,7 +36,7 @@ const subScoreMetadata = {
   },
   productivity: {
     title: 'Task Execution & Focus',
-    color: '#9353D3',
+    color: 'var(--accent)',
     description: 'Ratio of planned tasks completed and flow-state preservation.',
     benchmark: '80%+ planned task completion rate',
     tips: [
@@ -46,7 +46,7 @@ const subScoreMetadata = {
   },
   digital: {
     title: 'Digital Discipline & Attention',
-    color: '#F472B6',
+    color: 'var(--domain-screen)',
     description: 'Inverse calculation penalizing non-essential gaming, doomscrolling, and entertainment.',
     benchmark: '< 90 min/day total leisure screen time',
     tips: [
@@ -56,7 +56,7 @@ const subScoreMetadata = {
   },
   finance: {
     title: 'Financial Health & Savings',
-    color: '#10B981',
+    color: 'var(--domain-fitness)',
     description: 'Tracks discretionary spending adherence against your monthly savings goals.',
     benchmark: '₹2,500 monthly discretionary budget',
     tips: [
@@ -66,7 +66,7 @@ const subScoreMetadata = {
   },
   sleep: {
     title: 'Circadian Sleep & Rest Rhythm',
-    color: '#3DFFA2',
+    color: 'var(--domain-sleep)',
     description: 'Measures total nocturnal sleep duration, consistency of bedtime, and restorative recovery.',
     benchmark: '7.5 – 8.5 hrs target baseline',
     tips: [
@@ -76,7 +76,7 @@ const subScoreMetadata = {
   },
   wellness: {
     title: 'Physical Vitality & Hydration',
-    color: '#FFB347',
+    color: 'var(--domain-fitness)',
     description: 'Calculates active physical exertion, workout consistency, and daily water consumption.',
     benchmark: '45m exercise • 2.5L hydration',
     tips: [
@@ -86,7 +86,7 @@ const subScoreMetadata = {
   },
   mental: {
     title: 'Cognitive Flow & Intellectual Velocity',
-    color: '#8B5CFF',
+    color: 'var(--domain-study)',
     description: 'Synthesizes deep work retention, algorithmic practice, and task complexity absorption.',
     benchmark: '3.5 hrs deep work target',
     tips: [
@@ -101,7 +101,7 @@ export default function SubScoreDrawer({ isOpen, onClose, scoreKey, scoreValue =
 
   const meta = subScoreMetadata[scoreKey] || {
     title: `${scoreKey.toUpperCase()} Sub-Score`,
-    color: '#7C6CFF',
+    color: 'var(--domain-study)',
     description: 'Performance vector overview.',
     benchmark: 'Standard target',
     tips: ['Keep logging consistently.'],
